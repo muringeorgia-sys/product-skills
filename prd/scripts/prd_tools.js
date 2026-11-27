@@ -6,7 +6,20 @@
 const fs = require('fs');
 const path = require('path');
 
-const LIMITS = { lite: { words: 600, criteria: 8 }, full: { words: 1200, criteria: 12 } }; // слова - разделы 1-4
+// Лимиты - из settings.json скилла (правятся в панели bb «Конвейер PRD»), слова - разделы 1-4.
+const LIMITS = (() => {
+  const dflt = { lite: { words: 600, criteria: 8 }, full: { words: 1200, criteria: 12 } };
+  try {
+    const p = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'settings.json'), 'utf8')).params;
+    const v = (k, d) => (Number.isFinite(p?.[k]?.value) ? p[k].value : d);
+    return {
+      lite: { words: v('prd.lite.words', dflt.lite.words), criteria: v('prd.lite.criteria', dflt.lite.criteria) },
+      full: { words: v('prd.full.words', dflt.full.words), criteria: v('prd.full.criteria', dflt.full.criteria) },
+    };
+  } catch {
+    return dflt;
+  }
+})();
 const open = (n) => `<!-- SECTION_${n} -->`;
 const close = (n) => `<!-- /SECTION_${n} -->`;
 

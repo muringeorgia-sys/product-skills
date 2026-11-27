@@ -1,6 +1,6 @@
 # Scheduled skills and agents upload
 
-User skills from global Claude, Codex and .agents directories and the Mashina.kg project are uploaded every Wednesday at 12:05 Asia/Almaty. Supporting files and agents inside skill folders are included. Standalone agents directories are included when present.
+User skills from global Claude, Codex and .agents directories and the Mashina.kg project are uploaded every Friday at 17:00 Asia/Bishkek. Supporting files and agents inside skill folders are included. Standalone agents directories are included when present.
 
 Global skills keep the existing root layout. Project skills are in `projects/mashina-kg/skills`. Different versions are in `variants`. Identical bundles and junction aliases are deduplicated. `SKILLS_MANIFEST.json` maps each uploaded bundle to its source.
 

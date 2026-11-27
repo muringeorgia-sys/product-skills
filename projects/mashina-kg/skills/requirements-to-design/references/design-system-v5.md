@@ -1,7 +1,7 @@
 # Дизайн-система Mashina.kg v.5 — справочник для макетов в Figma
 
 - Источник: файл «Mashina.kg (v.5)» `ha0peUzFa2ENKOcmvcC1pZ`, страница «🟢 Design system» `3717:59`. Ссылка: https://www.figma.com/design/ha0peUzFa2ENKOcmvcC1pZ/Mashina.kg--v.5-?node-id=3717-59
-- Выгрузка: 10.11.2026. Подпись свежести: `v8048e6c4-s9a11433b-c14ff4395` (152 переменные, 59 текстовых стилей, 3 эффекта, 1057 компонентов).
+- Выгрузка: 18.11.2026. Подпись свежести: `v94eae770-s8b2252b2-cda5a400` (153 переменные, 56 текстовых стилей, 3 эффекта, 1221 компонент). С 10.11 изменились Dark-значения `positive-foreground` и `negative-foreground`, добавлены Button «Text only», Segmented control на 4 вкладки.
 - Библиотека не опубликована: импорт по ключу (`importComponentByKeyAsync`) не работает. Файл v.5 открывать только на чтение.
 - Старые «Design System» `cBVCpu…` и «DS:Mashina_Old» для макетов не использовать.
 
@@ -35,10 +35,10 @@
 | accent-tint | #e6f2ff | #112f4a | Выбранный чип, инфо-плашка |
 | button-brand-secondary | #cfe6ff | #112f4a | Фон Secondary-кнопки Brand |
 | positive-solid | #1fa840 | #1fa840 | Только кнопка Positive |
-| positive-foreground | → positive-solid | #86dfa0 | Текст Positive |
+| positive-foreground | → positive-solid | #45c169 | Текст Positive |
 | positive-tint | #e1f5e5 | #12351f | Подложка успеха |
 | negative-solid | #e5484d | #e5484d | Только кнопка Negative |
-| negative-foreground | → negative-solid | #ff969b | Текст ошибки |
+| negative-foreground | → negative-solid | #ff5059 | Текст ошибки |
 | negative-tint | #fdecec | #421f24 | Подложка ошибки |
 | warning-foreground | #895000 | #ffcc70 | Предупреждение |
 | warning-tint | #fff0d6 | #3d2c14 | Подложка предупреждения |
@@ -62,6 +62,10 @@
 
 Служебные состояния кнопок (outline-hover 32%, secondary-pressed 8%) берутся из компонента Button, вручную не собирать.
 
+Другие переменные Colors (18.11): `neutral-600` #3d3f42, `white-alpha-08/04`, `black-alpha-16`, `button-{brand,positive,negative}-outline-hover` (tint 32%), `button-{brand,positive,negative}-secondary-pressed` (8%), `promo-exclusive-gradient-start/middle/end`, `headlight-foreground`, `headlight-glow-opacity`, `headlight-beam-opacity`, `brand-logo-primary` (→ brand-primary | → fixed-light), `account/verified-badge-outline`, `table-row-alternate` (→ surface-container).
+
+Button, параметры из узлов v.5 (Size=Big, `959:119` …): высота 40, отступы по горизонтали 16, радиус 12, зазор 8, текст Medium Body S 14/18.<br>Primary: заливка `brand-primary`, текст `fixed-light`.<br>Secondary: `button-brand-secondary`, текст `accent-foreground`.<br>Outline: без заливки, обводка 1 `accent-foreground`, текст `accent-foreground`.<br>Disabled (все виды): заливка `surface-muted`, текст `content-disabled`.<br>Loading: цвета как у Default, индикатор 18 слева от текста.
+
 ## 3. Размеры
 
 | Коллекция | Значения |
@@ -77,7 +81,9 @@
 ## 4. Типографика
 
 - Семейство: **Google Sans Mashina**, начертания Regular, Medium, Bold, Black. Межбуквенный интервал 0.
-- В «For Oleg» этого шрифта нет (проверено 10.11.2026). Замена — **Google Sans Flex** того же начертания. Замену укажи в заметке к макету.
+- В «For Oleg» этого шрифта нет (проверено 18.11.2026). Замена — **Google Sans Flex** того же начертания. Замену укажи в заметке к макету.
+- Знак сома U+20C0 не рисуется ни в одном проверенном шрифте (Google Sans Flex, Inter, Roboto, Noto Sans, Open Sans, Manrope, PT Sans). Способ для макетов фичи «Показ в MBank»: U+00A0 + «С» + U+0335, у этих двух символов шрифт Noto Sans того же начертания.
+- Стили в v.5: Regular, Medium, Bold, Black для 13 ролей (Tiny … Display XL) плюс Micro (10/12) в четырёх начертаниях.
 - Имя стиля: `Google Sans Mashina/<Начертание>/<Роль> (<размер>)`.
 
 | Роль | Размер / строка |
@@ -114,14 +120,14 @@
 
 | Компонент | Узел | Варианты |
 |---|---|---|
-| Button | 958:1077 | Size: small / Big<br>Variant: Brand / Positive / Negative<br>Appearance: Primary / Secondary / Outline<br>State: Default / Hover / Pressed / Disabled / Loading |
+| Button | 958:1077 | Size: small / Big<br>Variant: Brand / Positive / Negative<br>Appearance: Primary / Secondary / Outline / Text only<br>State: Default / Hover / Pressed / Disabled / Loading |
 | Input | 882:470 | No Label: False / True |
 | Input / Field | 882:373 | 11 состояний: Default … Error, Success, View-only |
 | Input / Trailing Label | 882:152 | Tone: Primary / Secondary |
 | Textarea | 945:4141 | No Label: False / True |
 | Textarea / Field | 945:3907 | 11 состояний, как у Input |
 | Textarea / Character Counter | 970:543 | Default / Error |
-| Segmented control | 1413:81850 | Tabs: 2 / 3; Selected; State; Surface: Container / Canvas |
+| Segmented control | 1413:81850 | Tabs: 2 / 3 / 4; Selected: 1–4; State: Default / Disabled; Surface: Container / Canvas; Sizing: Equal / Content |
 
 ### 03 · Навигация `3717:163`
 
@@ -134,9 +140,9 @@
 | Header/Nav item | 1256:491 | 4 состояния |
 | Header/Logo | 1256:436 | Size: S / M |
 | Header/Avatar, Count badge | 1256:437, 1287:3279 | — |
-| Menu | 2983:8115 | Active: Легковые / Коммерческие / Мото / Услуги / Запчасти |
+| Menu | 2983:8115 | Active: None / Легковые / Коммерческие / Мото / Услуги / Запчасти |
 | Menu/Item | 2983:7974 | 4 состояния |
-| Breadcrumbs | 3596:17668 | Actions: Show / Hide |
+| Breadcrumbs | 3596:17668 | Actions: Show / Hide; Levels: 1–5 |
 | Footer | 3075:423 | Desktop / Mobile |
 | Store badge | 3071:8915 | App Store / Google Play |
 | Bottom Navigation / Light, Dark | 970:38548, 970:38685 | Selected Tab: Home / Favorites / Messages / Profile |

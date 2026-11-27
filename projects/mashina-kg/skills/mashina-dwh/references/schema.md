@@ -100,7 +100,7 @@
 
 ## Изменения 13.11.2026
 - Витрины пересчитаны 13.11 12:50 (Бишкек). Строк: calendar 89 066, rolling 101 434, segmentation 110 722, trends 16 619; staging listings 3 368 940, period_prices 6 124 975.
-- Витрины доступны в Redash: источник 21 `CH_Sultanbek` (без VPN и туннеля). Дашборд 97, скрипт `03_scripts/stable/redash_b2b_dashboard`.
+- Витрины доступны в Redash: источник 21 `CH_Sultanbek` (без VPN и туннеля). Дашборд 102 (дата-инженер; 97 удалён 23.11.2026), прежний скрипт `03_scripts/stable/redash_b2b_dashboard`.
 - Средний возраст в витринах считается по машинам 0–30 лет (staging: `vehicle_age_years between 0 and 30` даёт те же числа).
 - Ключ когорты RV по названиям (make, model, generation_key, powertrain, manufacture_year, observation_year) не уникален: 79 лишних строк в calendar, 55 в окне 12 мес — у модели два `make_id` / `model_id`.
 - `calculated_at` и `latest_listing_snapshot_at` — DateTime64 UTC; для Бишкека `toTimeZone(..., 'Asia/Bishkek')`.

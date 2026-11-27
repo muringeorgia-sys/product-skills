@@ -7,14 +7,14 @@
 | Роль | Запуск | Модель · уровень |
 |---|---|---|
 | Orchestrator | Основной тред | Модель треда (Opus); поле `model` в шапке скилла модель треда не переключает |
-| Site Researcher | `prd-site-researcher`, по экземпляру на сайт | Sonnet 5.5 · medium |
-| Product Analyst | `prd-product-analyst` | Sonnet 5.5 · medium |
-| Core PM | `prd-core-pm` (Full), `prd-core-pm-lite` (Lite) | Opus 5.5 · high / Sonnet 5.5 · high |
-| UX Writer | `prd-ux-writer` | Sonnet 5.5 · medium |
-| Product Designer | `prd-product-designer`; в Lite - только сравнение «сейчас / будет» | Sonnet 5.5 · medium |
-| Reviewer | codex-companion, `gpt-6.1-sol` | xhigh (Lite и Full) |
-| Чистка | `prd-cleanup` | Haiku 4.5 · low |
-| Publisher | `prd-publisher` | Sonnet 5.5 · low |
+| Site Researcher | `prd-site-researcher`, по экземпляру на сайт | <!--a:prd-site-researcher-->Sonnet 5.5 · medium<!--/a--> |
+| Product Analyst | `prd-product-analyst` | <!--a:prd-product-analyst-->Sonnet 5.5 · medium<!--/a--> |
+| Core PM | `prd-core-pm` (Full), `prd-core-pm-lite` (Lite) | <!--a:prd-core-pm-->Opus 5.5 · high<!--/a--> / <!--a:prd-core-pm-lite-->Sonnet 5.5 · high<!--/a--> |
+| UX Writer | `prd-ux-writer` | <!--a:prd-ux-writer-->Sonnet 5.5 · medium<!--/a--> |
+| Product Designer | `prd-product-designer`; в Lite - только сравнение «сейчас / будет»; при визуализации Figma не запускается | <!--a:prd-product-designer-->Sonnet 5.5 · medium<!--/a--> |
+| Reviewer | codex-companion, <!--p:reviewer.model:code-->`gpt-6.1-sol`<!--/p--> | <!--p:reviewer.effort-->xhigh<!--/p--> (Lite и Full) |
+| Чистка | `prd-cleanup` | <!--a:prd-cleanup-->Haiku 4.5 · low<!--/a--> |
+| Publisher | `prd-publisher` | <!--a:prd-publisher-->Sonnet 5.5 · low<!--/a--> |
 
 Модели заданы в шапках файлов `~/.claude/agents/`, при вызове не переопределяй. Агентов одной волны запускай в одном сообщении. Следующий проход того же агента - через SendMessage: контекст не перечитывается. Типа агента нет в списке (создан после старта сессии) - `general-purpose` с `model` из таблицы и первой строкой «Прочитай и выполняй `~/.claude/skills/prd/references/roles/<роль>.md`».
 

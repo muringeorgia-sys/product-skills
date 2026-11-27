@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/muringeorgia-sys/product-skills.git",
-  "schedule": "Wednesday 12:05 Asia/Almaty",
+  "schedule": "Friday 17:00 Asia/Bishkek",
   "policy": "Claude priority; identical bundles and junction aliases deduplicated; different versions preserved under variants. Add/update only; remote files are not deleted.",
   "excluded": [
     "bundled provider/plugin skills",
@@ -49,6 +49,22 @@
       "source": "~/.claude/skills/bro",
       "destination": "bro",
       "files": 1,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "copy-editing",
+      "source": "~/.claude/skills/copy-editing",
+      "destination": "copy-editing",
+      "files": 5,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "copywriting",
+      "source": "~/.claude/skills/copywriting",
+      "destination": "copywriting",
+      "files": 5,
       "embeddedAgentFiles": 0
     },
     {
@@ -136,7 +152,7 @@
       "name": "prd",
       "source": "~/.claude/skills/prd",
       "destination": "prd",
-      "files": 42,
+      "files": 43,
       "embeddedAgentFiles": 0
     },
     {

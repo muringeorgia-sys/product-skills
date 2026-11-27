@@ -119,8 +119,8 @@ Legacy-статусы (Backlog 10005, Review 10013, Selected for Development 100
 1. Дубль: JQL `project = PRODUCT AND issuetype = Эпик AND summary ~ "<слова фичи>"`. Подходящий эпик есть - не создавай, спроси PO.
 2. `createJiraIssue`: projectKey PRODUCT, issueType «Эпик», summary - название фичи без префиксов; «Имя эпика» `customfield_10011` = summary.
 3. Продукт `customfield_10049` = Mashina.kg (id 10025). «Где нужны изменения» `customfield_10059`: Frontend 10028, Mobile 10029, Backend 10030 - по PRD.
-4. **Релиз (fixVersions).** PO назвал дату - версия «Mashina.kg ДД/ММ/ГГГГ». **Не назвал - ставь ближайший невыпущенный релиз Mashina.kg с датой не раньше сегодня**, не спрашивая. Версии нет - спроси PO, создавать ли.
+4. **Релиз (fixVersions)** - версия «Mashina.kg ДД/ММ/ГГГГ». **На «грузи» релиз спрашивают у PO** (с 25.11.2026): варианты - до 3 ближайших невыпущенных версий Mashina.kg с датой не раньше сегодня, ближайшая или из brief - первой. Версии нет - спроси PO, создавать ли.
 5. «Ссылка на требования» `customfield_10055` = URL страницы Confluence.
 6. Приоритет при создании ставится Highest - поменяй на Medium (migrated) id 10002; исполнитель - PO (accountId из `atlassianUserInfo`).
-7. **Статус - «Бэклог QA анализа»** (id 10022, transition 81, `transitionJiraIssue`). Эпик виден на доске 9 (фильтр «Продукт» = Mashina.kg). Другой статус - только если PO назвал.
+7. **Статус - по ответу PO на «грузи»** (с 25.11.2026): «Бэклог QA анализа» (id 10022, transition 81) - рекомендуемый, «Бэклог дизайна» (10040) или «Готово к тех оценке» (10025). Переход - `transitionJiraIssue`, id перехода по имени статуса из `getTransitionsForJiraIssue`. Эпик виден на доске 9 (фильтр «Продукт» = Mashina.kg).
 8. Перечитай эпик JQL-ом: продукт, версия, статус, ссылка на требования - на месте.

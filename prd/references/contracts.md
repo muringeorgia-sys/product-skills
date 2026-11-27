@@ -6,7 +6,7 @@
 
 ```
 <спринт>/<Фича>.md                     PRD
-<спринт>/<Фича>.before-after.html      Product Designer, Lite и Full
+<спринт>/<Фича>.before-after.html      Product Designer, Lite и Full, визуализация HTML
 <спринт>/<Фича>_материалы/
   brief.md                             Orchestrator
   run_log.md                           Orchestrator
@@ -24,7 +24,7 @@
   copy_deck.md                         UX Writer
   section_text.md                      UX Writer, приложение «Текст»
   wireframes.md                        Product Designer
-  before_after.json                    Product Designer, Lite и Full
+  before_after.json                    Product Designer, Lite и Full, визуализация HTML
   review_comments.md                   PRD Reviewer
 ```
 
@@ -43,7 +43,7 @@
 
 В PRD, `section_*.md`, `copy_deck.md`, `wireframes.md`, `<Фича>.design.html`, `<Фича>.before-after.html` и схемах их нет - правила в `prd-template.md`, «Чистый документ». Рабочие файлы, которые не публикуются (исследования, метрики, `solution_options.md`, `concept.md`), пишутся по своим контрактам.
 
-## concept.md - до 120 слов
+## concept.md - до <!--p:concept.words-->120<!--/p--> слов
 
 Правила - `roles/core-pm.md`, раздел «Концепция». Пишет Core PM до PRD в Lite и Full. Только идея и главные решения, без деталей.
 
@@ -62,7 +62,7 @@
 (1-3 вопроса; нечего решать - «Нечего: идея по входу»)
 ```
 
-## brief.md - до 300 слов
+## brief.md - до <!--p:brief.words-->300<!--/p--> слов
 
 ```markdown
 # Brief: <фича>
@@ -73,8 +73,9 @@
 - Роль бенчмарка: образец, повторяем почти целиком | источник отдельных приёмов | только сравнение
 - Масштаб изменений: точечная правка | заметная переработка | новый экран с нуля
 - Мобильный образец: мобильный сайт | приложение бенчмарка | нет
-- Эпик Jira (mclassified.atlassian.net): <ключ> | создать новый · Релиз: <ДД.ММ.ГГГГ> | ближайший
+- Эпик Jira (mclassified.atlassian.net): <ключ> | создать новый · Релиз: <ДД.ММ.ГГГГ> | ближайший (уточняется на «грузи») · Статус эпика: Бэклог QA анализа | Бэклог дизайна | Готово к тех оценке (на «грузи»)
 - Режим: Lite | Full; состав агентов: <...>
+- Визуализация: HTML-сравнение «сейчас / будет» | дизайн для прода в Figma · Макет Figma: <ссылка> | нет
 - Готовые материалы: <пути>
 - Ограничения и разрешения: <что нельзя; что разрешено пользователем>
 - Папка материалов: <абсолютный путь>
@@ -85,9 +86,9 @@
 - Правки идеи: <текст PO> | нет
 ```
 
-Раздел «Решения PO по концепции» оркестратор дописывает после стоп-точки «Концепция». В лимит 300 слов не входит.
+Раздел «Решения PO по концепции» оркестратор дописывает после стоп-точки «Концепция». В лимит <!--p:brief.words-->300<!--/p--> слов не входит.
 
-## research_current.md и research_benchmark.md - до 600 слов каждый
+## research_current.md и research_benchmark.md - до <!--p:research.words-->600<!--/p--> слов каждый
 
 ```markdown
 # <Сайт>: <экран>
@@ -109,7 +110,7 @@
 
 Склейка: `research_current.md`, затем `research_benchmark.md`. Собирает оркестратор командой `cat`, без модели.
 
-## metrics_and_hypotheses.md - до 400 слов и таблицы
+## metrics_and_hypotheses.md - до <!--p:metrics.words-->400<!--/p--> слов и таблицы
 
 ```markdown
 # Метрики и гипотезы: <экран>
@@ -124,7 +125,7 @@
 
 Метрики выбираются по важности для экрана, а не по наличию данных. Каждое число - с датой и источником.
 
-## solution_options.md - до 400 слов
+## solution_options.md - до <!--p:options.words-->400<!--/p--> слов
 
 ```markdown
 # Направления решения: <фича>
@@ -185,7 +186,7 @@ ID блоков (B1, B2...) - общий ключ для `copy_deck.md`, `wirefr
 
 ## before_after.json и <Фича>.before-after.html
 
-Сравнение «Сейчас в проде / Будет» - в Lite и Full. Формат JSON, правила и сборка - `before-after.md`. HTML собирается только скриптом `build_before_after.js`, руками не правится.
+Сравнение «Сейчас в проде / Будет» - в Lite и Full, только при визуализации HTML (`brief.md`). При Figma его нет. Формат JSON, правила и сборка - `before-after.md`. HTML собирается только скриптом `build_before_after.js`, руками не правится.
 
 ## options_sketches.md
 
@@ -195,7 +196,7 @@ ID блоков (B1, B2...) - общий ключ для `copy_deck.md`, `wirefr
 
 Две таблицы по правилам `analytics-rules.md`, без заголовка раздела.
 
-## review_comments.md - до 12 замечаний
+## review_comments.md - до <!--p:review.full.max-->12<!--/p--> замечаний
 
 ```markdown
 # Ревью: <фича>
