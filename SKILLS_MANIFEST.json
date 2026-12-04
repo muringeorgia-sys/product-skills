@@ -29,6 +29,14 @@
     },
     {
       "kind": "skill",
+      "name": "ambition",
+      "source": "~/.claude/skills/ambition",
+      "destination": "ambition",
+      "files": 1,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
       "name": "analytics-spec",
       "source": "~/.claude/skills/analytics-spec",
       "destination": "analytics-spec",
@@ -72,7 +80,7 @@
       "name": "feature-launch-planning",
       "source": "~/.claude/skills/feature-launch-planning",
       "destination": "feature-launch-planning",
-      "files": 1,
+      "files": 2,
       "embeddedAgentFiles": 0
     },
     {
@@ -81,6 +89,14 @@
       "source": "~/.claude/skills/grilling",
       "destination": "grilling",
       "files": 1,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "handoff",
+      "source": "~/.claude/skills/handoff",
+      "destination": "handoff",
+      "files": 3,
       "embeddedAgentFiles": 0
     },
     {
@@ -96,7 +112,7 @@
       "name": "marketing-digest",
       "source": "~/.claude/skills/marketing-digest",
       "destination": "marketing-digest",
-      "files": 36,
+      "files": 37,
       "embeddedAgentFiles": 0
     },
     {
@@ -104,7 +120,7 @@
       "name": "marketing-editor",
       "source": "~/.claude/skills/marketing-editor",
       "destination": "marketing-editor",
-      "files": 1,
+      "files": 2,
       "embeddedAgentFiles": 0
     },
     {
@@ -112,7 +128,15 @@
       "name": "mashina-analyst",
       "source": "~/.claude/skills/mashina-analyst",
       "destination": "mashina-analyst",
-      "files": 11,
+      "files": 17,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "mashina-design-reviewer",
+      "source": "~/.claude/skills/mashina-design-reviewer",
+      "destination": "mashina-design-reviewer",
+      "files": 9,
       "embeddedAgentFiles": 0
     },
     {
@@ -133,10 +157,34 @@
     },
     {
       "kind": "skill",
+      "name": "mashina-mode",
+      "source": "~/.claude/skills/mashina-mode",
+      "destination": "mashina-mode",
+      "files": 1,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "mashina-principles",
+      "source": "~/.claude/skills/mashina-principles",
+      "destination": "mashina-principles",
+      "files": 4,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
       "name": "mashina-scrum-master",
       "source": "~/.claude/skills/mashina-scrum-master",
       "destination": "mashina-scrum-master",
       "files": 8,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "mashina-standards",
+      "source": "~/.claude/skills/mashina-standards",
+      "destination": "mashina-standards",
+      "files": 2,
       "embeddedAgentFiles": 0
     },
     {
@@ -149,10 +197,18 @@
     },
     {
       "kind": "skill",
+      "name": "orchestrator",
+      "source": "~/.claude/skills/orchestrator",
+      "destination": "orchestrator",
+      "files": 5,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
       "name": "prd",
       "source": "~/.claude/skills/prd",
       "destination": "prd",
-      "files": 43,
+      "files": 34,
       "embeddedAgentFiles": 0
     },
     {
@@ -176,7 +232,7 @@
       "name": "reflect",
       "source": "~/.claude/skills/reflect",
       "destination": "reflect",
-      "files": 1,
+      "files": 2,
       "embeddedAgentFiles": 0
     },
     {
@@ -197,18 +253,26 @@
     },
     {
       "kind": "skill",
-      "name": "sharpen",
-      "source": "~/.claude/skills/sharpen",
-      "destination": "sharpen",
-      "files": 1,
+      "name": "site-mobile-researcher",
+      "source": "~/.claude/skills/site-mobile-researcher",
+      "destination": "site-mobile-researcher",
+      "files": 10,
       "embeddedAgentFiles": 0
     },
     {
       "kind": "skill",
-      "name": "site-mobile-researcher",
-      "source": "~/.claude/skills/site-mobile-researcher",
-      "destination": "site-mobile-researcher",
-      "files": 4,
+      "name": "subthreads",
+      "source": "~/.claude/skills/subthreads",
+      "destination": "subthreads",
+      "files": 2,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "artifact-emulator",
+      "source": "~/.claude/skills/synced/b9778a78-5d07-4f62-bd40-0b9049f29240_7a196b21-4f1f-4983-b4e5-3600c7969c08/artifact-emulator",
+      "destination": "artifact-emulator",
+      "files": 9,
       "embeddedAgentFiles": 0
     },
     {
@@ -256,7 +320,7 @@
       "name": "docx",
       "source": "~/.claude/skills/synced/b9778a78-5d07-4f62-bd40-0b9049f29240_7a196b21-4f1f-4983-b4e5-3600c7969c08/docx",
       "destination": "docx",
-      "files": 61,
+      "files": 62,
       "embeddedAgentFiles": 0
     },
     {
@@ -296,7 +360,7 @@
       "name": "pptx",
       "source": "~/.claude/skills/synced/b9778a78-5d07-4f62-bd40-0b9049f29240_7a196b21-4f1f-4983-b4e5-3600c7969c08/pptx",
       "destination": "pptx",
-      "files": 58,
+      "files": 59,
       "embeddedAgentFiles": 0
     },
     {
@@ -312,7 +376,7 @@
       "name": "xlsx",
       "source": "~/.claude/skills/synced/b9778a78-5d07-4f62-bd40-0b9049f29240_7a196b21-4f1f-4983-b4e5-3600c7969c08/xlsx",
       "destination": "xlsx",
-      "files": 53,
+      "files": 55,
       "embeddedAgentFiles": 0
     },
     {
@@ -328,7 +392,15 @@
       "name": "weekly-report",
       "source": "~/.claude/skills/weekly-report",
       "destination": "weekly-report",
-      "files": 22,
+      "files": 28,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "writing-for-agents",
+      "source": "~/.claude/skills/writing-for-agents",
+      "destination": "writing-for-agents",
+      "files": 4,
       "embeddedAgentFiles": 0
     },
     {
@@ -336,7 +408,7 @@
       "name": "claude",
       "source": "~/.claude/agents",
       "destination": "agents/global/claude",
-      "files": 11,
+      "files": 12,
       "embeddedAgentFiles": 0
     },
     {
@@ -413,14 +485,6 @@
     },
     {
       "kind": "skill",
-      "name": "archify",
-      "source": "Mashina.kg/.claude/skills/archify",
-      "destination": "projects/mashina-kg/skills/archify",
-      "files": 203,
-      "embeddedAgentFiles": 0
-    },
-    {
-      "kind": "skill",
       "name": "convert-documents-to-markdown",
       "source": "Mashina.kg/.claude/skills/convert-documents-to-markdown",
       "destination": "projects/mashina-kg/skills/convert-documents-to-markdown",
@@ -437,18 +501,10 @@
     },
     {
       "kind": "skill",
-      "name": "job-graph-figjam",
-      "source": "Mashina.kg/.claude/skills/job-graph-figjam",
-      "destination": "projects/mashina-kg/skills/job-graph-figjam",
-      "files": 3,
-      "embeddedAgentFiles": 0
-    },
-    {
-      "kind": "skill",
       "name": "mashina-dwh",
       "source": "Mashina.kg/.claude/skills/mashina-dwh",
       "destination": "projects/mashina-kg/skills/mashina-dwh",
-      "files": 5,
+      "files": 4,
       "embeddedAgentFiles": 0
     },
     {

@@ -51,7 +51,7 @@
   };
   const fmt = {
     num: v => Math.round(toNum(v)).toLocaleString('ru-RU').replace(/\s/g, NBSP),
-    som: v => fmt.num(v) + NBSP + (cfg.somLabel || '⃀'),
+    som: v => fmt.num(v) + NBSP + (cfg.somLabel || 'сом'),
     usd: v => ((cfg.usdBefore != null ? cfg.usdBefore : (platform === 'mobile' && mobileKind === 'app')) ? '$' + fmt.num(v) : fmt.num(v) + NBSP + '$'),
     pct: v => String(toNum(v)).replace('.', ',') + NBSP + '%',
     raw: v => (v == null ? '' : String(v))

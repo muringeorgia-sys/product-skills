@@ -1,0 +1,1 @@
+Источник: https://github.com/mattpocock/skills/tree/main/skills/productivity/writing-for-agents (MIT, ветка main), скопировано 03.12.2026 через браузер, SHA-256 сверены с raw.githubusercontent.com. Обновить — скопировать заново, не править руками.

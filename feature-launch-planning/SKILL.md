@@ -10,8 +10,8 @@ description: "План маркетинговых коммуникаций по 
 ## Что прочитать
 
 1. Назначенный исходный бриф и источники релизов; подтверждённый контекст бренда, если предоставлен.
-2. [Контракт входов и выходов](../marketing-digest/references/workflow-contract.md), разделы входов, выхода маркетолога и передачи файлов.
-3. [Методика launch](../marketing-digest/references/upstream/launch/SKILL.md): выбирать масштаб анонса по значимости обновления и аудитории. Не переносить SaaS-примеры, Product Hunt и числа upstream в план Mashina.kg без основания.
+2. [Контракт входов и выходов](../marketing-digest/references/workflow-contract.md), читай разделы «Входы», «Выход маркетолога», «Файлы и передача».
+3. [Масштаб анонса](references/checklist-launch-scale.md): перед выбором масштаба фичи сверься с матрицей «Major / Medium / Minor». Целиком upstream-скилл launch не читай: SaaS-примеры, Product Hunt и числа в план Mashina.kg без основания не переносить. Лимиты пушей и SMS — `../marketing-digest/SKILL.md`, раздел «Правила, которые нельзя нарушать».
 4. [product-marketing](../marketing-digest/references/upstream/product-marketing/SKILL.md) — только если нужно структурировать предоставленный контекст, а не начинать побочное создание брендбука.
 
 ## Как планировать

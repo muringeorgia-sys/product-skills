@@ -1,0 +1,17 @@
+{
+  "_comment": "Маршрутизация тикетов оркестратора. Меняется руками. Модели: bb provider models codex|claude-code",
+  "maxReviewRounds": 10,
+  "maxParallelWorkers": 4,
+  "arenaRounds": 2,
+  "arenaFor": ["prd", "decision", "analytics"],
+  "routes": {
+    "code":      { "provider": "codex", "model": "gpt-6.1-sol", "reasoning": "medium", "use": "код, скрипты, правки файлов, SQL, данные, панели bb" },
+    "routine":   { "provider": "codex", "model": "gpt-6-luna",  "reasoning": "low",    "use": "простая механика по точному списку: переименовать, перенести, заполнить по шаблону" },
+    "hard":      { "provider": "codex", "model": "gpt-6.2-sol", "reasoning": "high",   "use": "архитектура, большой рефакторинг, сложная логика, разбор данных с выводами" },
+    "text":      { "provider": "codex", "model": "gpt-6.1-sol", "reasoning": "high",   "use": "документы, md-отчёты, тексты по готовому брифу" },
+    "claude":    { "provider": "claude-code", "model": "claude-sonnet-5-5", "reasoning": "medium", "use": "нужны Figma, Claude in Chrome, Agent tool, скиллы только Claude (механика)" },
+    "claudeOpus":{ "provider": "claude-code", "model": "claude-opus-5-5",   "reasoning": "high",   "use": "PRD (скилл prd), UX-тексты, дизайн-скиллы Claude" },
+    "review":    { "provider": "codex", "model": "gpt-6.2-sol", "reasoning": "xhigh",  "use": "ревьюер тикета, один тред на тикет на все круги" },
+    "arena":     { "provider": "claude-code", "model": "claude-opus-5-5",   "reasoning": "xhigh",  "use": "арена против ревьюера Codex" }
+  }
+}

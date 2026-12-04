@@ -6,10 +6,11 @@ Codex читает текст слайдов и выгрузки и ищет о�
 
 1. Текст слайдов в файл: `node evals/deck_text.mjs <deck.pptx> > tmp/wbr_review/<дата>/slides.txt`.
 2. Промпт — `tmp/wbr_review/<дата>/prompt.md` по шаблону ниже: пути к `slides.txt`, финотчёту и выгрузкам Redash и Jira этой сборки.
-3. Из корня проекта, механика — как в `~/.claude/skills/prd/references/review.md`, раздел «Второе мнение Codex» (скрипт `codex-companion.mjs`, без `--write`, таймаут 600000 мс):
+3. **В фоне** (решение PO Р7, 30.11.2026), из корня проекта, сразу после сборки pptx — до `check_deck` и проверки PNG:
    ```bash
-   node "<codex-companion.mjs>" task --model gpt-6.1-sol --effort xhigh --prompt-file "tmp/wbr_review/<дата>/prompt.md"
+   node 03_scripts/stable/codex_review/codex.mjs start --prompt-file "tmp/wbr_review/<дата>/prompt.md"   # → id
    ```
+   Пока Codex работает — `check_deck` и PNG субагентом. Перед итогом: `node 03_scripts/stable/codex_review/codex.mjs wait <id> --out tmp/wbr_review/<дата>/codex.md`. Код 2 — Codex недоступен.
 4. Каждое замечание проверь сам по данным. Принимай только подтверждённое. Итог в ответе: «Codex: N замечаний, принял M», отклонённые — строкой с причиной.
 
 ## Шаблон промпта

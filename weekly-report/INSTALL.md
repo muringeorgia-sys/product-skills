@@ -30,18 +30,18 @@ Claude Code, личные скиллы пользователя:
 - **Jira** `https://jira.mashina.kg` — нужен только для ответа «что сделали» в чате, в презентацию не идёт.
 - **Google Таблица «Задачи Mashina.kg»** — читается CSV-выгрузкой листов со спринтами.
 
-Все адреса, идентификаторы запросов и правила описаны в `SKILL.md`. Под другой продукт меняются: список запросов Redash в `scripts/redash_collect.js` и `scripts/redash_extra.js`, ссылка на таблицу задач в `SKILL.md`, реестр отчётов `sources` в JSON презентации.
+Все адреса, идентификаторы запросов и правила описаны в `SKILL.md`. Под другой продукт меняются: список запросов Redash в `_legacy/scripts/redash_collect.js` и `_legacy/scripts/redash_extra.js`, ссылка на таблицу задач в `SKILL.md`, реестр отчётов `sources` в JSON презентации.
 
 ## 4. Что внутри
 
 ```
 SKILL.md                                  правила и порядок работы
-scripts/redash_collect.js                 основной scorecard из Redash
-scripts/redash_extra.js                   доп. метрики и парсер Lalafo
-scripts/jira_discovery.js                 доска Product discovery (для чата)
+_legacy/scripts/redash_collect.js                основной scorecard из Redash
+_legacy/scripts/redash_extra.js                   доп. метрики и парсер Lalafo
+_legacy/scripts/jira_discovery.js                 доска Product discovery (для чата)
 scripts/build_deck.js                     сборка .pptx из JSON
-references/deck-data-example.json         пример данных презентации за 07–13.09.2026
-references/deck-reference-2026-09-15.pptx эталонный вид презентации
+_legacy/references/deck-data-example.json         пример данных презентации за 07–13.09.2026
+_legacy/references/deck-reference-2026-09-15.pptx эталонный вид презентации
 references/ceo-priorities.json            задачи, отмеченные CEO: красятся зелёным
 ```
 
@@ -50,7 +50,7 @@ references/ceo-priorities.json            задачи, отмеченные CEO
 Из папки, где установлены `pptxgenjs` и `jszip`:
 
 ```bash
-node <путь к скиллу>/scripts/build_deck.js <путь к скиллу>/references/deck-data-example.json test.pptx
+node <путь к скиллу>/scripts/build_deck.js <путь к скиллу>/_legacy/references/deck-data-example.json test.pptx
 ```
 
 Должно получиться `saved test.pptx slides 6` и строка про приоритеты CEO. Откройте файл — это тот же отчёт за 7–13 сентября 2026, что и эталон в `references`.

@@ -19,7 +19,7 @@ description: "Продуктовый дизайнер Mashina.kg: по PRD кл�
 | `references/company.md` | Компания, продукт, рынок КР — открытые данные |
 | `references/site-ui.md` | Как выглядит текущий сайт: замеры и паттерны.<br>Кадры — в проекте Mashina.kg:<br>`04_outputs/final/site_research_2026-10-16_ui-for-designer-agent/кадры-для-агента/` |
 | `templates/` | Стартовые исходники и шаблоны шапки, подвала, панелей |
-| `design-system/kit.built.html` | Каталог компонентов с иконками и шрифтом — смотреть глазами.<br>Пересборка: `node scripts/build-kit.cjs` |
+| `design-system/kit.built.html` | 535 КБ. Не читать Read (запрещено в settings): только открыть в браузере глазами PO. Агент работает по `kit.html`.<br>Пересборка: `node scripts/build-kit.cjs` |
 
 ## Вход и выход
 
@@ -41,6 +41,8 @@ description: "Продуктовый дизайнер Mashina.kg: по PRD кл�
 | Что | Откуда |
 |---|---|
 | Главный джоб и метрика успеха | Раздел 1, раздел 5 |
+| Тип экрана: интерфейс или лендинг<br>и строгость к DS | Раздел 3; правило — `C:/Users/ueabq/.claude/skills/mashina-design-reviewer/references/ds-by-screen-type.md` |
+| Новые элементы, которых нет в DS и проде | Раздел 3 → вопрос PM: чем существующим закрыть |
 | Экраны, блоки B1…Bn, порядок | Раздел 3, `.design.html` |
 | Путь пользователя и ветки | «Новый user flow», схема раздела 4 |
 | Состояния: гость, пусто, ошибка, загрузка,<br>роль, данные | Разделы 3 и 6 |
@@ -99,7 +101,7 @@ node ~/.claude/skills/mashina-designer/scripts/shoot.cjs "<Фича>.mobile.prot
 node ~/.claude/skills/mashina-designer/scripts/shoot.cjs "<Фича>.mobile.prototype.html" "<папка>/prototype/shots/mobile-360" --width 360 --first-only --no-layers
 ```
 
-1. Открой каждый PNG и пройди `references/review-checklist.md`.
+1. Открой каждый PNG и пройди `references/review-checklist.md` и раздел своего типа экрана в `C:/Users/ueabq/.claude/skills/mashina-design-reviewer/references/ds-by-screen-type.md`.
 2. В `report.json` не должно быть ошибок JS и проблем разметки.
 3. Нашёл проблему — исправь исходник, пересобери, пересними изменённое.
 4. Не посмотрел снимок — так и напиши в ответе. Не заявляй проверку, которой не было.
@@ -119,6 +121,7 @@ node ~/.claude/skills/mashina-designer/scripts/shoot.cjs "<Фича>.mobile.prot
 
 - Замечание PM или лида дизайна → правка исходника → сборка → снимки изменённых экранов → короткий ответ, что изменилось.
 - Замечание противоречит PRD или DS — скажи об этом одной строкой и предложи вариант. Не меняй PRD сам.
+- Ревью Codex (`mashina-design-reviewer`): по каждому замечанию «принимаю» или «спорю» с доводом — PRD, решение PO, DS, прод, цена разработки. Вкус — не довод.
 - Повторяющееся замечание о стиле или DS — предложи PM добавить правило в `lore.md` или `design-system.md`.
 
 ## Границы

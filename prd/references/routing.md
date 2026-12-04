@@ -11,8 +11,8 @@
 | Product Analyst | `prd-product-analyst` | <!--a:prd-product-analyst-->Sonnet 5.5 · medium<!--/a--> |
 | Core PM | `prd-core-pm` (Full), `prd-core-pm-lite` (Lite) | <!--a:prd-core-pm-->Opus 5.5 · high<!--/a--> / <!--a:prd-core-pm-lite-->Sonnet 5.5 · high<!--/a--> |
 | UX Writer | `prd-ux-writer` | <!--a:prd-ux-writer-->Sonnet 5.5 · medium<!--/a--> |
-| Product Designer | `prd-product-designer`; в Lite - только сравнение «сейчас / будет»; при визуализации Figma не запускается | <!--a:prd-product-designer-->Sonnet 5.5 · medium<!--/a--> |
-| Reviewer | codex-companion, <!--p:reviewer.model:code-->`gpt-6.1-sol`<!--/p--> | <!--p:reviewer.effort-->xhigh<!--/p--> (Lite и Full) |
+| Product Designer | `prd-product-designer`; в Lite - только сравнение «сейчас / будет»; при визуализации «нет» или Figma не запускается | <!--a:prd-product-designer-->Sonnet 5.5 · medium<!--/a--> |
+| Reviewer | codex-companion, <!--p:reviewer.model:code-->`gpt-6.2-sol`<!--/p--> | <!--p:reviewer.effort-->xhigh<!--/p--> (Lite и Full) |
 | Чистка | `prd-cleanup` | <!--a:prd-cleanup-->Haiku 4.5 · low<!--/a--> |
 | Publisher | `prd-publisher` | <!--a:prd-publisher-->Sonnet 5.5 · low<!--/a--> |
 
@@ -22,10 +22,10 @@
 
 ## Ревьюер
 
-Самая новая `~/.claude/plugins/cache/openai-codex/codex/*/scripts/codex-companion.mjs`, из корня проекта, таймаут 600000 мс:
+В фоне, из корня проекта (Р7, 30.11.2026; подробно - `review.md`):
 
 ```bash
-node "<скрипт>" task --model gpt-6.1-sol --effort xhigh --prompt-file "<файл промпта>"   # в Full добавь --write: ревьюер пишет review_comments.md
+node 03_scripts/stable/codex_review/codex.mjs start --model gpt-6.2-sol --effort xhigh --prompt-file "<файл промпта>"   # в Full добавь --write; итог: codex.mjs wait <id>
 ```
 
 Одно ревью Full заняло около 65% 5-часового окна Codex Plus. Поэтому ревьюер читает только PRD, `copy_deck.md`, `wireframes.md` и `solution_options.md` - не исследования и не метрики. Ревьюер в Lite и Full - всегда Codex (ChatGPT) `gpt-6.1-sol` · `xhigh`. Claude-моделью ревью не подменяй. Перед запуском `bb settings usage`: окно Codex занято больше 50% - всё равно запускай и напиши об этом в ответе.

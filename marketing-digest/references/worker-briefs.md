@@ -34,7 +34,7 @@
 
 ## Независимый редактор — проверка
 
-Профиль: `../marketing-editor/SKILL.md`.
+Профиль: `../marketing-editor/SKILL.md`. Исполнитель — Codex через `03_scripts/stable/codex_review/codex.mjs` (раздел «Кто проверяет»); это задание — текст промпта.
 
 Входы: исходный бриф, актуальные источники, текущие marketing-plan.md и channel-copy.md, контекст бренда либо его отсутствие. При повторном проходе — прошлое editor-review.md. Выход: назначенный `editor-review.md`.
 

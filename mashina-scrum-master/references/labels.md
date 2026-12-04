@@ -57,6 +57,6 @@
 
 ## 5. Как писать
 
-- Перечитать текущие метки → `PUT /rest/api/2/issue/<key>` с `{"update":{"labels":[{"add":"Промо"}]}}`.
-- Удаление — только по «да»: `{"remove":"..."}`.
+- CSV `key,labels+` → `node 03_scripts/stable/jira_cli/jira.mjs apply f.csv` (план) → `--apply`. `labels+` добавляет, старые метки не трогает.
+- Удаление — только по «да»: колонка `labels-`.
 - После записи — повторная выборка и протокол в `tmp/scrum-master/YYYY-MM-DD/`.

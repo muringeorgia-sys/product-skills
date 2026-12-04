@@ -51,8 +51,8 @@
 | № | П | Проверка | Способ |
 |---|---|---|---|
 | J1 | П2 | Эпик дальше «Формирования требований» без ссылки на требования | `cf[10209] is EMPTY AND status in (10101, 10137, 10131, 10106, 10141, 10126, 10128, 10129)` |
-| J2 | П2 | Ссылка на требования битая | `GET /rest/api/content/<pageId>` на confluence.mdigital.kg → 404 |
-| J3 | П3 | На странице нет первой строки с ключом эпика или ключ другой | storage страницы: ссылка `jira.mashina.kg/browse/<ключ>` |
+| J2 | П2 | Ссылка на требования битая | `python -I 03_scripts/stable/confluence_cli/confluence.py read <pageId>` → ошибка 404 |
+| J3 | П3 | На странице нет первой строки с ключом эпика или ключ другой | `confluence.py read <id> --storage f.html`: ссылка `mclassified.atlassian.net/browse/<ключ>` (у старых — `jira.mashina.kg`) |
 | J4 | П3 | Релиз на странице ≠ fixVersion эпика | Первая строка страницы vs версия |
 | J5 | П3 | Открытые (не resolved) комментарии на странице эпика в Разработке | `child/comment?depth=all&expand=extensions.resolution` |
 

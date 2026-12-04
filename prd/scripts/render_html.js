@@ -8,6 +8,7 @@
 //   --no-notes  снять пометки экрана средней детализации (класс notes у body): рамки, ярлыки, ID блоков, линию первого экрана.
 //               Так рендерятся экраны для сравнения «сейчас / будет» и прототипа
 //   --max-height  предел высоты снимка страницы прода в CSS px, по умолчанию 6000 (лента с подгрузкой бесконечна)
+//   --allow-empty  не падать на пустых картинках (по умолчанию: есть видимая незагруженная картинка - код выхода 3)
 // Для скриншотов прода бери .jpg: файл в 5-10 раз меньше PNG.
 // Запускать из корня проекта: playwright берётся из его node_modules.
 const path = require('path');
@@ -23,6 +24,7 @@ const scale = Number(opt('--scale')) || 2;
 const dismiss = opt('--dismiss');
 const waitArg = opt('--wait');
 const maxH = Number(opt('--max-height')) || 6000;
+const allowEmpty = flag('--allow-empty');
 const [src, out, widthArg] = args;
 if (!src || !out) { console.log('Использование: render_html.js <html | url> <png | jpg> <ширина> [--mobile] [--scale N] [--dismiss "текст"] [--wait мс]'); process.exit(2); }
 const width = Number(widthArg) || 1440;
@@ -83,6 +85,35 @@ try {
     await page.screenshot({ path: out, fullPage: true, ...shot });
     height = await page.evaluate(() => document.documentElement.scrollHeight);
   }
+  // Пустые картинки ловим по DOM, а не глазами (решение PO Р13, 30.11.2026): видимый <img> без пикселей
+  // и фон url(...), который не загрузился. Только в области снимка и крупнее 24 px.
+  const empty = await page.evaluate(async (maxY) => {
+    const vis = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+      return r.width > 24 && r.height > 24 && r.top + scrollY < maxY && cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity !== 0 ? r : null; };
+    const name = (el) => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/)[0] : '');
+    const bad = [];
+    for (const im of document.images) {
+      const r = vis(im); if (!r) continue;
+      if (!im.complete || im.naturalWidth === 0) bad.push(`img ${name(im)} ${decodeURI(im.currentSrc || im.src || '').slice(-80) || 'без src'}`);
+    }
+    const bgs = [];
+    for (const el of document.querySelectorAll('body *')) {
+      const m = /url\(["']?([^"')]+)["']?\)/.exec(getComputedStyle(el).backgroundImage || '');
+      if (m && !m[1].startsWith('data:') && vis(el)) bgs.push([el, m[1]]);
+    }
+    await Promise.all(bgs.slice(0, 300).map(([el, u]) => new Promise((res) => {
+      const i = new Image(); const t = setTimeout(() => { bad.push(`фон ${name(el)} ${u.slice(0, 80)} (не загрузился за 5 с)`); res(); }, 5000);
+      i.onload = () => { clearTimeout(t); if (!i.naturalWidth) bad.push(`фон ${name(el)} ${u.slice(0, 80)}`); res(); };
+      i.onerror = () => { clearTimeout(t); bad.push(`фон ${name(el)} ${u.slice(0, 80)}`); res(); };
+      i.src = u;
+    })));
+    return bad;
+  }, height || maxH);
   await browser.close();
   console.log(`${out}: ${width}x${height}`);
+  console.log(`пустых картинок: ${empty.length}`);
+  if (empty.length) {
+    empty.slice(0, 10).forEach((x) => console.log('- ' + x));
+    if (!allowEmpty) { console.log('снимок с пустыми картинками: повтори с --wait 4000; снова пусто - бери скриншот исследователя'); process.exitCode = 3; }
+  }
 })();

@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 // Сборка и проверка PRD без модели.
 //   node prd_tools.js assemble <prd.md> <папка материалов>   (можно запускать повторно)
-//   node prd_tools.js check <prd.md> [lite|full]             (по умолчанию lite)
+//   node prd_tools.js check <prd.md> [lite|full] [--ba <before_after.json>]  (по умолчанию lite;
+//        before_after.json по умолчанию - <Фича>_материалы/ рядом с PRD)
 //   node prd_tools.js notes <файл> [файл...]                 (вопросы и допущения перед «грузи»)
 const fs = require('fs');
 const path = require('path');
+const dups = require('./prd_dups');
+const xc = require('./prd_xcheck');
 
 // Лимиты - из settings.json скилла (правятся в панели bb «Конвейер PRD»), слова - разделы 1-4.
 const LIMITS = (() => {
@@ -82,7 +85,7 @@ function countWords(lines) {
     .split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 }
 
-function check(prdPath, mode) {
+function check(prdPath, mode, baPath) {
   const limit = LIMITS[mode] || LIMITS.lite;
   const lines = fs.readFileSync(prdPath, 'utf8').split(/\r?\n/);
   const sections = {};
@@ -118,12 +121,32 @@ function check(prdPath, mode) {
   }
   if (/```mermaid/.test(raw)) problems.push('найден mermaid');
   for (const hit of findNotes(raw)) problems.push(`вопрос или допущение, строка ${hit}`);
+  // Один факт - одно место (решение PO 30.11.2026): повтор HTML блокирует сдачу, остальное - предупреждения.
+  const ba = baPath || path.join(path.dirname(prdPath), `${path.basename(prdPath, '.md')}_материалы`, 'before_after.json');
+  const r = dups.analyze(raw, dups.readBa(ba));
+  if (r.html) {
+    console.log(`повторов с HTML: ${r.html.length}`);
+    if (r.html.length) problems.push(`повторов с HTML: ${r.html.length} - убрать из PRD или сократить пункт HTML до 8 слов:\n  ${r.html.join('\n  ')}`);
+  } else console.log('повторов с HTML: не проверено, нет before_after.json');
+  const warn = [
+    ...r.between.map((x) => `повтор между разделами: ${x}`),
+    ...r.quotes.map((x) => `цитата из «Текст»: ${x}`),
+    ...r.read.map((x) => `читабельность: ${x}`),
+    ...r.captions.map((x) => `подпись HTML длиннее 8 слов: ${x}`),
+  ];
+  console.log(`повторов между разделами: ${r.between.length}, цитат из «Текст»: ${r.quotes.length}, длинных мест: ${r.read.length}, подписей HTML длиннее 8 слов: ${r.captions.length}`);
+  if (warn.length) console.log('ПРЕДУПРЕЖДЕНИЯ (сдачу не блокируют, поправь, где просто):\n- ' + warn.join('\n- '));
   if (problems.length) { console.log('ПРОБЛЕМЫ:\n- ' + problems.join('\n- ')); process.exit(1); }
   console.log('OK');
 }
 
-const [cmd, a, b] = process.argv.slice(2);
+const argv = process.argv.slice(2);
+const bi = argv.indexOf('--ba');
+const baArg = bi >= 0 ? argv.splice(bi, 2)[1] : null;
+const [cmd, a, b] = argv;
 if (cmd === 'assemble' && a && b) assemble(a, b);
-else if (cmd === 'check' && a) check(a, b);
+else if (cmd === 'check' && a) check(a, b, baArg);
 else if (cmd === 'notes' && a) notes(process.argv.slice(3));
-else { console.log('Использование: prd_tools.js assemble <prd.md> <папка> | check <prd.md> [lite|full] | notes <файл> [файл...]'); process.exit(2); }
+// Сверка фактов между PRD одного эпика (решение PO Р14, 30.11.2026): цены, ставки, сроки, релизы, задачи, названия, события.
+else if (cmd === 'xcheck' && a && b) { const res = xc.xcheck(argv.slice(1)); console.log(xc.toMarkdown(res)); process.exitCode = res.count > 0 ? 1 : 0; }
+else { console.log('Использование: prd_tools.js assemble <prd.md> <папка> | check <prd.md> [lite|full] [--ba <json>] | notes <файл> [файл...] | xcheck <prd.md> <prd.md> [...]'); process.exit(2); }

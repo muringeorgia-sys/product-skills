@@ -81,5 +81,5 @@ SELECT max(latest_listing_snapshot_at), max(calculated_at) FROM marts.mart_resid
 ## 7. Источники
 
 - Хэндофф инженера 12.11.2026 (действующая методика): `Отчёт B2B/README_PRODUCT_ANALYTICS_CLAUDE.md`. Сборщик отчёта: `S09_12.11-25.11/Аналитика-вторичного-рынка_2026-11-12/_материалы/build_report.py`
-- Хэндофф 11.11.2026 (устарел по RV): [references/handoff-2026-11-11.md](references/handoff-2026-11-11.md)
+- Хэндофф 11.11.2026 устарел, в `_АРХИВ/mashina-dwh/` — не читать без прямой просьбы
 - Цели отчёта и клиент: память `b2b-market-report-goals`, ТЗ в `S05_10.09-23.09/Express-Leasing_аналитика/`

@@ -22,7 +22,11 @@ const channels = data.channels ?? [
   "Пост + сторис Mashina", "Email Mashina", "SMS Mashina", "Пуш Mashina",
 ];
 const pushChannel = "Пуш Mashina";
-const pushLimit = data.pushLimit ?? 15;
+// Лимиты (решение PO 30.11.2026): маркетинговый пуш Mashina — 1 в день на аудиторию, максимум 2; триггерные (trigger: true) — без лимита.
+// Месячного лимита нет; pushLimit — только если задан явно. Реклама (Performance) — 1–2 фичи в месяц.
+const pushLimit = data.pushLimit ?? null;
+const perDayAudMax = 2;
+const adsPerMonthMax = data.adsPerMonthMax ?? 2;
 const year = data.year;
 const month = data.month; // "октябрь 2026"
 const features = data.features ?? [];
@@ -41,9 +45,26 @@ for (const f of features) {
 }
 const audNames = audiences.map((a) => a.name);
 for (const p of pushes) if (!audNames.includes(p.audience)) problems.push(`Аудитории «${p.audience}» нет в списке (пуш ${p.date})`);
-if (pushes.length > pushLimit) problems.push(`Пушей ${pushes.length}, лимит ${pushLimit}`);
-const weeks = ads.map((a) => a.week);
-if (new Set(weeks).size !== weeks.length) problems.push("В одной неделе больше одной фичи в рекламе");
+const mkt = pushes.filter((p) => !p.trigger);
+if (pushLimit != null && mkt.length > pushLimit) problems.push(`Пушей ${mkt.length}, лимит ${pushLimit}`);
+const warnings = [];
+const perDay = {};
+for (const p of mkt) { const k = `${p.date} · ${p.audience}`; perDay[k] = (perDay[k] ?? 0) + 1; }
+for (const [k, n] of Object.entries(perDay)) {
+  if (n > perDayAudMax) problems.push(`${n} пуша в один день одной аудитории (${k}), максимум ${perDayAudMax}`);
+  else if (n === perDayAudMax) warnings.push(`2 пуша в один день одной аудитории (${k}) — допустимо как исключение, лучше 1`);
+}
+const adFeatures = new Set(ads.map((a) => a.feature));
+if (adFeatures.size > adsPerMonthMax) problems.push(`В рекламе ${adFeatures.size} фич, в месяц 1–2`);
+// коммуникация по фиче — не раньше релиза + 2 дня (PO 19.11, подтверждено 30.11)
+const dm = (v) => (/^\d\d\.\d\d$/.test(v ?? "") ? Date.UTC(year, +v.slice(3) - 1, +v.slice(0, 2)) : null);
+for (const f of promoted) {
+  const r = dm(f.release); if (r == null) continue;
+  for (const p of mkt.filter((p) => p.theme.includes(f.name))) {
+    const d = dm(p.date);
+    if (d != null && d < r + 2 * 864e5) problems.push(`Пуш ${p.date} по «${f.name}» раньше релиза ${f.release} + 2 дня`);
+  }
+}
 for (const f of promoted.filter((f) => (f.channels ?? []).includes(pushChannel)))
   if (!pushes.some((p) => p.theme.includes(f.name))) problems.push(`У фичи «${f.name}» отмечен пуш Mashina, но пуша в календаре нет`);
 for (const a of ads) if (!promoted.some((f) => f.name === a.feature)) problems.push(`Фичи из рекламы нет в списке: ${a.feature}`);
@@ -125,9 +146,9 @@ sp.getRange(`B${R0}:B${pEnd}`).format.numberFormat = "dd.mm";
 // диапазон с запасом: при добавлении аудиторий список не ломается
 sp.getRange(`E${R0}:E${pEnd}`).dataValidation = { list: { source: `='Аудитории пушей'!$A$${R0}:$A$${R0 + 30}`, inCellDropDown: true }, allowBlank: true };
 const s0 = pEnd + 2;
-sp.getRange(`E${s0}:F${s0 + 2}`).values = [["Отмечено пушей", null], ["Лимит в месяц", pushLimit], ["Остаток", null]];
+sp.getRange(`E${s0}:F${s0 + 2}`).values = [["Отмечено пушей", null], ["Лимит", pushLimit ?? "1 в день на аудиторию (макс. 2)"], ["Остаток", pushLimit == null ? "—" : null]];
 sp.getRange(`F${s0}`).formulas = [[`=SUMPRODUCT(--(G${R0}:G${pEnd}=TRUE))`]];
-sp.getRange(`F${s0 + 2}`).formulas = [[`=F${s0 + 1}-F${s0}`]];
+if (pushLimit != null) sp.getRange(`F${s0 + 2}`).formulas = [[`=F${s0 + 1}-F${s0}`]];
 sp.getRange(`E${s0}:F${s0 + 2}`).format = { font: { name: font, size: 10, bold: true, color: "#202124" }, borders: { preset: "all", style: "thin", color: "#D0D7DE" }, fill: "#EEF2F6" };
 sp.getRange(`F${s0 + 2}`).conditionalFormats.add("cellIs", { operator: "lessThan", formula: 0, format: { fill: "#FDE2E1", font: { bold: true, color: "#B3261E" } } });
 [5, 8, 40, 17, 46, 50, 12].forEach((w, i) => (sp.getRangeByIndexes(0, i, s0 + 3, 1).format.columnWidth = w));
@@ -194,10 +215,10 @@ if (skipped.length) {
   for (const f of skipped) md.push(`- ${f.name} (${f.release})${f.status !== "Не продвигаем" ? " - " + lc(f.status.replace(/^Не продвигаем:\s*/, "")) : ""}`);
   md.push("");
 }
-md.push(`## 2. Пуши Mashina.kg - ${pushes.length} из ${pushLimit}`, "", "| № | Дата | Тема | Источник выручки | Аудитория | Что предлагаем |", "|---|---|---|---|---|---|");
+md.push(`## 2. Пуши Mashina.kg - ${pushes.length}${pushLimit != null ? ` из ${pushLimit}` : ""}`, "", "| № | Дата | Тема | Источник выручки | Аудитория | Что предлагаем |", "|---|---|---|---|---|---|");
 pushes.forEach((p, i) => md.push(`| ${i + 1} | ${p.date} | ${p.theme} | ${p.source} | ${p.audience} | ${p.offer} |`));
 md.push("", "## 3. Реклама - 1 фича в неделю", "", "| Неделя | Фича |", "|---|---|");
 for (const a of ads) md.push(`| ${a.week} | ${a.feature} |`);
 await fs.writeFile(outBase + ".md", md.join("\n") + "\n", "utf8");
 
-console.log(JSON.stringify({ xlsx: outBase + ".xlsx", md: outBase + ".md", features: promoted.length, skipped: skipped.length, pushCount, totals, problems }, null, 2));
+console.log(JSON.stringify({ xlsx: outBase + ".xlsx", md: outBase + ".md", features: promoted.length, skipped: skipped.length, pushCount, totals, problems, warnings }, null, 2));

@@ -119,10 +119,11 @@ function frag(kind, im, rs, type, frame) {
 
 function side(kind, im, st, name, plat, o = {}) {
   let label = kind === 'now' ? (st === 'new' && im ? 'Откуда переход (прод)' : 'Сейчас в проде') : 'Будет';
-  // nowDrawn: состояния нет на проде или в тестовом аккаунте - «сейчас» нарисован как пример (решение PO от 12.11.2026)
-  if (kind === 'now' && o.drawn && im) label += ' · пример, нарисовано';
   let body;
-  if (im) {
+  // onlyNext: снимка прода нет, PO выбрал «только будет» (решение PO от 30.11.2026)
+  if (kind === 'now' && o.onlyNext) {
+    body = '<div class="empty">Снимка прода нет - показано только «будет»</div>';
+  } else if (im) {
     body = `<div class="scroll" data-sync><div class="shot"><img src="${im.url}" alt="${esc(name)}: ${label}, ${plat}" data-zoom>${o.marks || ''}</div></div>`;
   } else if (kind === 'now' && st === 'new') {
     body = '<div class="empty">Экрана нет в проде</div>';
@@ -163,15 +164,27 @@ const screenHtml = screens.map((s, i) => {
       if (!TYPE[type]) errors.push(`${sid}, правка ${n + 1}: type «${type}» - нужен new | changed | removed`);
       else count[type] += 1;
     });
-    const drawn = t.nowDrawn ?? s.nowDrawn;
+    // «Сейчас» - только снимок прода (решение PO от 30.11.2026): нарисованный пример больше не допускается
+    if (t.nowDrawn ?? s.nowDrawn) errors.push(`${sid}: nowDrawn больше не допускается - снять прод заново или по выбору PO onlyNext (решение PO 30.11.2026)`);
+    const only = t.onlyNext ?? s.onlyNext;
+    if (!changes.length && st !== 'removed') errors.push(`${sid}: кадр без changes - убери состояние или добавь правки`);
     const entry = t.entry ?? s.entry;
     const views = keys.map((k) => {
       if (k === 'mobile') hasMobile = true; else hasDesktop = true;
       const p = plats[k];
       const frame = Number(p.frame) || FRAME[k];
-      const now = img(p.now, `${sid}.${k}.now`);
+      if (p.nowDrawn) errors.push(`${sid}.${k}: nowDrawn больше не допускается - снять прод заново или onlyNext (решение PO 30.11.2026)`);
+      const onlyNext = p.onlyNext ?? only;
+      if (onlyNext && st === 'removed') errors.push(`${sid}.${k}: onlyNext у убранного экрана - показывать нечего`);
+      if (!onlyNext && p.now) {
+        const base = path.basename(p.now);
+        if (!/^now_/i.test(base)) errors.push(`${sid}.${k}: «сейчас» ${p.now} - нужен снимок прода evidence/now_*`);
+        const drawnHtml = path.resolve(dir, path.dirname(p.now), 'now', base.replace(/^now_/i, '').replace(/\.[a-z]+$/i, '.html'));
+        if (fs.existsSync(drawnHtml)) errors.push(`${sid}.${k}: рядом с «сейчас» лежит нарисованный HTML ${path.relative(dir, drawnHtml)} - нужен снимок прода`);
+      }
+      const now = onlyNext ? null : img(p.now, `${sid}.${k}.now`);
       const next = img(p.next, `${sid}.${k}.next`);
-      if (!p.now && st !== 'new') errors.push(`${sid}.${k}: нет скриншота прода (now)`);
+      if (!p.now && st !== 'new' && !onlyNext) errors.push(`${sid}.${k}: нет снимка прода (now) - стоп, выбор PO: снять прод заново или onlyNext`);
       if (!p.next && st !== 'removed') errors.push(`${sid}.${k}: нет экрана «будет» (next)`);
       const mk = { now: [], next: [] };
       changes.forEach((c, n) => {
@@ -191,7 +204,7 @@ const screenHtml = screens.map((s, i) => {
       const ea = rects(t.entryAt && t.entryAt[k]);
       if (ea.length) mk.now.push({ k: `${sid}-in`, n: 'вход', type: 'entry', rs: ea });
       return `<div class="view view--${k}" data-plat="${k}" data-frame="${frame}">
-      <div class="pair">${side('now', now, st, name, k, { drawn: p.nowDrawn ?? drawn, marks: marks(mk.now, now, frame, `${sid}.${k}.now`) })}${side('next', next, st, name, k, { marks: marks(mk.next, next, frame, `${sid}.${k}.next`) })}</div>
+      <div class="pair">${side('now', now, st, name, k, { onlyNext, marks: onlyNext ? '' : marks(mk.now, now, frame, `${sid}.${k}.now`) })}${side('next', next, st, name, k, { marks: marks(mk.next, next, frame, `${sid}.${k}.next`) })}</div>
     </div>`;
     }).join('');
     const chg = changes.map((c, n) => {

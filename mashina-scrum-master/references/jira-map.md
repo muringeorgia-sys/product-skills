@@ -1,16 +1,37 @@
 # Карта Jira и Confluence Mashina.kg
 
-Снимок на 20.10.2026 по памяти проекта `jira-mashina.md`. Перед работой сверь с последними пунктами памяти и живым REST.
+Снимок на 20.10.2026 по памяти проекта `jira-mashina.md`, раздел «Доступ» — 30.11.2026. Перед работой сверь с последними пунктами памяти и живым REST.
 
-## Доступ
+## Доступ (с 30.11.2026 — скрипты, без браузера)
 
-- **Новые задачи и эпики - только в Jira Cloud `https://mclassified.atlassian.net`** (с 23.10.2026, коннектор claude.ai Atlassian MCP, см. «Создание эпика»). Ниже - старая Jira Server, для истории.
-- Jira Server `https://jira.mashina.kg`, Confluence Server `https://confluence.mdigital.kg`. PO залогинен в браузере Comet. Облачные коннекторы Atlassian и `twg` к этим серверам не подходят.
-- Инструменты одним вызовом: `ToolSearch` с `select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__tabs_create_mcp,mcp__claude-in-chrome__navigate,mcp__claude-in-chrome__get_page_text,mcp__claude-in-chrome__read_page,mcp__claude-in-chrome__find,mcp__claude-in-chrome__javascript_tool,mcp__claude-in-chrome__computer,mcp__claude-in-chrome__list_connected_browsers,mcp__claude-in-chrome__select_browser,mcp__claude-in-chrome__tabs_close_mcp`.
-- REST через `fetch` из вкладки домена. На запись заголовок `X-Atlassian-Token: no-check`.
-- В JQL этой Jira русские имена статусов и типов не резолвятся — только id: `issuetype = 10000`, `status in (10106, 10126)`. Поля — `cf[10108]`.
-- Лимиты `javascript_tool`: 45 с, 3–4 записи за вызов, вывод около 1000 символов.
+- **Jira Cloud `https://mclassified.atlassian.net`**, cloudId `d8bb86b3-821b-4ab0-be14-90e1d9acbcdc`. Старая Server `jira.mashina.kg` отключена от работы: ни чтения, ни записи.
+- **Confluence Server `https://confluence.mdigital.kg`** — только чтение.
+- Все команды — из корня проекта, токены скрипты берут сами и не печатают:
+
+| Что | Команда |
+|---|---|
+| Поиск задач в CSV | `node 03_scripts/stable/jira_cli/jira.mjs search "<JQL>" --fields key,summary,status,labels --out f.csv` |
+| id полей | `node 03_scripts/stable/jira_cli/jira.mjs fields <часть имени>` |
+| Массовая правка (метки, статус, релиз, ссылки, комментарий, поля) | `jira.mjs apply f.csv` — пробный прогон «было → станет»; `--apply` — запись |
+| Любой REST: версии, доски, схемы, создание задачи, архив | `jira.mjs rest GET /rest/api/3/... --out f.json`; POST/PUT/DELETE — `--body f.json`, без `--apply` только план |
+| Правила Automation | `jira.mjs rest GET "auto:/rule/summary?limit=100"`, одно правило — `auto:/rule/<uuid>`; правка — `rest PUT auto:/rule/<uuid> --body f.json --apply` |
+| Упавшие запуски Automation | `node 03_scripts/stable/jira_failed_runs/scan.js --from <ISO> --dry` → `last_scan.json` |
+| Confluence | `python -I 03_scripts/stable/confluence_cli/confluence.py read <id> --out f.md`, `comments`, `find`, `children` |
+
+- Браузер (Chrome) — **только** журнал запусков правила в UI, когда `scan.js` не хватает, и тумблер включения правила (REST enable/disable даёт 404). Тогда один `ToolSearch` на `tabs_context_mcp, tabs_create_mcp, navigate, javascript_tool, get_page_text`, вкладка `https://mclassified.atlassian.net/jira/settings/automation#/rule/<id>/audit-log`, iframe same-origin.
+- JQL в Cloud понимает имена статусов и типов; id — надёжнее для автоматизаций.
 - Каждая правка шлёт письма наблюдателям, выключить нельзя.
+
+### Id Cloud (по памяти `jira-mashina.md`, сверять `fields` и REST)
+
+| Что | Id |
+|---|---|
+| Проекты | PRODUCT 10006, MASH 10002, QA 10005, DESIGN 10004, MOD 10001 |
+| Типы | Epic 10000, Story 10005, Task 10010, Sub-task 10008, Bug 10006, MOD «Предложение» 10007 |
+| Поля | Продукт `customfield_10049` (Mashina 10025, House 10026, Bazar 10027)<br>Ссылка на требования 10055, на дизайн 10053<br>Не нужен дизайн 10060 |
+| Доски | 9 Product Delivery (PRODUCT), 10 — см. память |
+
+> Ниже — разделы снимка 20.10 со старой Server (id статусов, полей `cf[102xx]`, людей). Имена и логика процессов годятся, **id сверяй по Cloud** командой `fields` и `rest GET /rest/api/3/project/<KEY>/statuses`.
 
 ## Проекты
 
@@ -114,13 +135,14 @@ Legacy-статусы (Backlog 10005, Review 10013, Selected for Development 100
 
 ## Создание эпика (чек-лист для prd-publisher и команды «грузи»)
 
-**С 23.10.2026 эпики заводятся только в новой Jira Cloud `https://mclassified.atlassian.net`** (решение PO). Старая `jira.mashina.kg` - только чтение истории, новые задачи туда не ставить. Доступ - облачный коннектор claude.ai Atlassian MCP (`mcp__claude_ai_Atlassian_MCP__*`), cloudId `d8bb86b3-821b-4ab0-be14-90e1d9acbcdc`. Confluence пока прежний (`confluence.mdigital.kg`).
+**С 23.10.2026 эпики заводятся только в новой Jira Cloud `https://mclassified.atlassian.net`** (решение PO). Старая `jira.mashina.kg` не используется. Доступ — `jira_cli` (раздел «Доступ»): поиск `search`, создание `rest POST /rest/api/3/issue --body f.json`, поля и статус — `apply`. Confluence пока прежний (`confluence.mdigital.kg`).
 
 1. Дубль: JQL `project = PRODUCT AND issuetype = Эпик AND summary ~ "<слова фичи>"`. Подходящий эпик есть - не создавай, спроси PO.
-2. `createJiraIssue`: projectKey PRODUCT, issueType «Эпик», summary - название фичи без префиксов; «Имя эпика» `customfield_10011` = summary.
-3. Продукт `customfield_10049` = Mashina.kg (id 10025). «Где нужны изменения» `customfield_10059`: Frontend 10028, Mobile 10029, Backend 10030 - по PRD.
+2. Создание (`jira.mjs rest POST /rest/api/3/issue --body epic.json`, сначала без `--apply`): projectKey PRODUCT, issueType по id `{"id":"10000"}` (имя «Эпик» не принимается), summary - название фичи без префиксов; «Имя эпика» `customfield_10011` = summary.
+3. Продукт `customfield_10049` = Mashina.kg — массивом `[{"id":"10025"}]`. «Где нужны изменения» `customfield_10059`: Frontend 10028, Mobile 10029, Backend 10030 - по PRD.
 4. **Релиз (fixVersions)** - версия «Mashina.kg ДД/ММ/ГГГГ». **На «грузи» релиз спрашивают у PO** (с 25.11.2026): варианты - до 3 ближайших невыпущенных версий Mashina.kg с датой не раньше сегодня, ближайшая или из brief - первой. Версии нет - спроси PO, создавать ли.
 5. «Ссылка на требования» `customfield_10055` = URL страницы Confluence.
-6. Приоритет при создании ставится Highest - поменяй на Medium (migrated) id 10002; исполнитель - PO (accountId из `atlassianUserInfo`).
-7. **Статус - по ответу PO на «грузи»** (с 25.11.2026): «Бэклог QA анализа» (id 10022, transition 81) - рекомендуемый, «Бэклог дизайна» (10040) или «Готово к тех оценке» (10025). Переход - `transitionJiraIssue`, id перехода по имени статуса из `getTransitionsForJiraIssue`. Эпик виден на доске 9 (фильтр «Продукт» = Mashina.kg).
+6. Приоритет в теле создания не принимается (ошибка поля): эпик создаётся с Highest, потом отдельным `apply` поставь Medium (migrated) id 10002; исполнитель - PO (accountId: `jira.mjs rest GET /rest/api/3/myself`).
+7. **Статус - по ответу PO на «грузи»** (с 25.11.2026): «Бэклог QA анализа» (id 10022, transition 81) - рекомендуемый, «Бэклог дизайна» (10040) или «Готово к тех оценке» (10025). Переход — колонка `status` в `jira.mjs apply` (по имени статуса). Эпик виден на доске 9 (фильтр «Продукт» = Mashina.kg).
 8. Перечитай эпик JQL-ом: продукт, версия, статус, ссылка на требования - на месте.
+9. Несколько publisher параллельно - у каждого свои имена tmp-файлов (`epic_<фича>.json`, `page_<фича>.html`): общий `epic.json` перезаписывается, и эпик или страница уходят с чужим названием (гонка 01.12.2026).

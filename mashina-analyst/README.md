@@ -7,7 +7,13 @@
 | `~/.claude/agents/mashina-analyst.md` | Агент (Opus, effort high) |
 | `SKILL.md` | Порядок работы, 7 шагов |
 | `lore.md` | Роль, мышление, границы |
-| `references/sources.md` | Redash, GA4, Looker Studio, Adjust, таблицы плана и маркетинга: доступы и ловушки |
+| `lore-extra.md` | Справка по запросу: инсайт, знания на октябрь 2026, цепочка |
+| `references/sources.md` | Ядро: Redash, правила, ловушки, таблица «какой файл открыть» |
+| `references/sources-redash-dashboards.md` | Дашборды Redash |
+| `references/sources-ga4-looker-adjust.md` | GA4, Looker Studio, Adjust, Comet |
+| `references/sources-plan-table.md` | Таблица плана и финотчёт |
+| `references/sources-pushes.md` | Пуши: таблица маркетинга и Redash 70 |
+| `references/sources-log.md` | Журнал ловушек и находок |
 | `scripts/redash_run.ps1` | Запуск запроса Redash по API с параметром-списком |
 | `scripts/adjust_report.ps1` | Отчёт Adjust по API |
 | `scripts/set_adjust_token.ps1` | Ввод токена Adjust в скрытом окне |
