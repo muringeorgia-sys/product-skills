@@ -16,6 +16,7 @@ description: "Продуктовый дизайнер Mashina.kg: по PRD кл�
 | `design-system/kit.html` | Живой каталог компонентов: классы и разметка |
 | `references/prototype-format.md` | Формат исходника, атрибуты, сборка |
 | `references/review-checklist.md` | Самопроверка перед сдачей |
+| `references/click-check.md` | Прокликать прототип в Playwright CLI: переходы, окна, формы, консоль |
 | `references/company.md` | Компания, продукт, рынок КР — открытые данные |
 | `references/site-ui.md` | Как выглядит текущий сайт: замеры и паттерны.<br>Кадры — в проекте Mashina.kg:<br>`04_outputs/final/site_research_2026-10-16_ui-for-designer-agent/кадры-для-агента/` |
 | `templates/` | Стартовые исходники и шаблоны шапки, подвала, панелей |
@@ -27,6 +28,7 @@ description: "Продуктовый дизайнер Mashina.kg: по PRD кл�
 - PRD: путь к `.md` (обычно `S<NN>_…/<Фича>.md`) или текст. Формат PRD продукта: 1 user story, 2 контекст, 3 «как должно быть» с блоками B1…Bn и user flow, 4 визуализация, 5 аналитика, 6 критерии приёмки, приложение «Текст».
 - Рядом могут лежать `<Фича>.design.html` (серый mid-fi из /prd: раскладка уже согласована, ей следуй) и `<Фича>_материалы/` (`copy_deck.md`, `research_brief.md`, `wireframes.md`, `evidence/`).
 - Необязательно: ссылки Figma (только чтение), скриншоты, бенчмарк («как у auto.ru»), платформа.
+- Каталог скриншотов (бенчмарк, эталоны, кадры конкурентов и Mashina.kg) — Jarvis `C:/Users/ueabq/OneDrive/Документы/Jarvis/design/screens/`, реестр `C:/Users/ueabq/OneDrive/Документы/Jarvis/wiki/areas/Каталог скриншотов.md`, новые кадры — `C:/Users/ueabq/OneDrive/Документы/Jarvis/design/_входящие/` (решение PO 11.12.2026). Кадры — по карточкам `КАРТА.md` в Jarvis; PNG открывать только за самой картинкой: показать Олегу, сверить вид.
 
 **Выход** — рядом с PRD:
 - `<Фича>.web.prototype.html` и `<Фича>.mobile.prototype.html`. Для приложения — `<Фича>.app.prototype.html`. Файлы ссылаются друг на друга через `other`. Если PRD про одну платформу — один файл.
@@ -93,7 +95,7 @@ node ~/.claude/skills/mashina-designer/scripts/build.cjs "<папка>/prototype
 - ВНИМАНИЕ — исправь или объясни в `handoff.md`.
 - ИНФО «свои классы вне DS» — сверь со списком «Нет в DS» в `handoff.md`.
 
-### 7. Самопроверка по снимкам
+### 7. Самопроверка: снимки и клики
 
 ```bash
 node ~/.claude/skills/mashina-designer/scripts/shoot.cjs "<Фича>.web.prototype.html" "<папка>/prototype/shots/web"
@@ -103,8 +105,10 @@ node ~/.claude/skills/mashina-designer/scripts/shoot.cjs "<Фича>.mobile.prot
 
 1. Открой каждый PNG и пройди `references/review-checklist.md` и раздел своего типа экрана в `C:/Users/ueabq/.claude/skills/mashina-design-reviewer/references/ds-by-screen-type.md`.
 2. В `report.json` не должно быть ошибок JS и проблем разметки.
-3. Нашёл проблему — исправь исходник, пересобери, пересними изменённое.
-4. Не посмотрел снимок — так и напиши в ответе. Не заявляй проверку, которой не было.
+3. Прокликай web и mobile в Playwright CLI по `references/click-check.md`; итог — `shots/click-check.md`. Так проверяется раздел 3 чек-листа.
+4. Нашёл проблему — исправь исходник, пересобери, пересними изменённое.
+5. Не посмотрел снимок или не прокликал — так и напиши в ответе. Не заявляй проверку, которой не было.
+6. Перед сдачей проверь прототип по `C:/Users/ueabq/.claude/skills/mashina-principles/design.md` и тексты экранов по `C:/Users/ueabq/.claude/skills/mashina-principles/texts.md`; блокеры в своих файлах исправь, блокер в утверждённом тексте передай владельцу PRD. До устранения блокеров прототип не сдавай как готовый; остальные нарушения — строкой в итоге.
 
 ### 8. Передача в разработку
 
@@ -114,7 +118,7 @@ node ~/.claude/skills/mashina-designer/scripts/shoot.cjs "<Фича>.mobile.prot
 
 - В чат — ссылки на файлы от корня проекта и 1–2 строки. Пересказ не нужен.
 - Открытые вопросы — инструментом вопросов, не текстом в файлах.
-- Если работа идёт в проекте Mashina.kg: добавь строку в `_ВИКИ/index.md` рядом с PRD фичи.
+- Если работа идёт в проекте Mashina.kg: ссылку на прототип допиши в PRD фичи или файл спринта; `_ВИКИ/index.md` не пополняется (решение PO 11.12.2026): файл загрузит sync Jarvis.
 - Если прототип меняет путь пользователя или проверяет ценность — предложи одной строкой UX-тест скиллом `ux-test` до разработки.
 
 ## Правки по замечаниям

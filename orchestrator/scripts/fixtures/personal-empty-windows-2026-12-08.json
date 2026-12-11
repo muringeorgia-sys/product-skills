@@ -1,0 +1,71 @@
+{
+  "at": "2026-12-08T07:20:00Z",
+  "providers": [
+    {
+      "id": "claude-code",
+      "enabled": true,
+      "stale": false,
+      "dataAt": "2026-12-08T07:19:00Z",
+      "windows": [
+        {
+          "label": "Current session",
+          "kind": "five-hour",
+          "usedPercent": 12,
+          "resetsAt": "2026-12-08T09:10:00Z"
+        },
+        {
+          "label": "Weekly limit",
+          "kind": "weekly",
+          "usedPercent": 2,
+          "resetsAt": "2026-12-11T11:00:00Z"
+        },
+        {
+          "label": "Fable",
+          "kind": "weekly",
+          "usedPercent": 0,
+          "resetsAt": "2026-12-11T11:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": "codex",
+      "enabled": true,
+      "stale": false,
+      "windows": [
+        {
+          "label": "Сегодня / доступно с переносом",
+          "usedPercent": 0,
+          "resetsAt": "2026-12-08T18:00:00Z",
+          "overdrawn": false
+        },
+        {
+          "label": "Месяц / месячная норма",
+          "usedPercent": 50,
+          "resetsAt": "2026-12-31T18:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": "acp-codex-personal",
+      "enabled": true,
+      "windows": []
+    },
+    {
+      "id": "acp-claude-api",
+      "enabled": true,
+      "windows": [
+        {
+          "label": "Месяц",
+          "usedPercent": 10,
+          "resetsAt": "2026-12-31T18:00:00Z"
+        },
+        {
+          "label": "Сегодня / доступно с переносом",
+          "usedPercent": 0,
+          "resetsAt": "2026-12-08T18:00:00Z",
+          "overdrawn": false
+        }
+      ]
+    }
+  ]
+}

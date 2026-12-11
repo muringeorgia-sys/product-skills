@@ -13,10 +13,13 @@
 | UX Writer | `prd-ux-writer` | <!--a:prd-ux-writer-->Sonnet 5.5 · medium<!--/a--> |
 | Product Designer | `prd-product-designer`; в Lite - только сравнение «сейчас / будет»; при визуализации «нет» или Figma не запускается | <!--a:prd-product-designer-->Sonnet 5.5 · medium<!--/a--> |
 | Reviewer | codex-companion, <!--p:reviewer.model:code-->`gpt-6.2-sol`<!--/p--> | <!--p:reviewer.effort-->xhigh<!--/p--> (Lite и Full) |
+| Критик | `prd-critic`, ворота по `mashina-principles` | <!--a:prd-critic-->Opus 5.5 · high<!--/a--> |
 | Чистка | `prd-cleanup` | <!--a:prd-cleanup-->Haiku 4.5 · low<!--/a--> |
 | Publisher | `prd-publisher` | <!--a:prd-publisher-->Sonnet 5.5 · low<!--/a--> |
 
-Модели заданы в шапках файлов `~/.claude/agents/`, при вызове не переопределяй. Агентов одной волны запускай в одном сообщении. Следующий проход того же агента - через SendMessage: контекст не перечитывается. Типа агента нет в списке (создан после старта сессии) - `general-purpose` с `model` из таблицы и первой строкой «Прочитай и выполняй `~/.claude/skills/prd/references/roles/<роль>.md`».
+Модели заданы в шапках файлов `~/.claude/agents/`, при вызове не переопределяй, кроме критика в Lite: `model: sonnet` (параметр `gate.liteModel`), effort high. Full - модель и effort из шапки. Выбор действует на концепцию, PRD и все повторы. Агентов одной волны запускай в одном сообщении. Следующий проход того же агента - через SendMessage: контекст не перечитывается. Типа агента нет в списке (создан после старта сессии) - `general-purpose` с `model` из таблицы и первой строкой «Прочитай и выполняй `~/.claude/skills/prd/references/roles/<роль>.md`».
+
+Критика нет в Agent tool - `general-purpose` с моделью по режиму и первой строкой «Прочитай и выполняй `~/.claude/agents/prd-critic.md`». Сохраняй инструменты критика, Bash не добавляй.
 
 В задании агенту: абсолютные пути входных файлов по одному в строке, режим (Lite/Full), путь результата. «Файлы в папке материалов» не писать - агент их не найдёт.
 
@@ -28,7 +31,7 @@
 node 03_scripts/stable/codex_review/codex.mjs start --model gpt-6.2-sol --effort xhigh --prompt-file "<файл промпта>"   # в Full добавь --write; итог: codex.mjs wait <id>
 ```
 
-Одно ревью Full заняло около 65% 5-часового окна Codex Plus. Поэтому ревьюер читает только PRD, `copy_deck.md`, `wireframes.md` и `solution_options.md` - не исследования и не метрики. Ревьюер в Lite и Full - всегда Codex (ChatGPT) `gpt-6.1-sol` · `xhigh`. Claude-моделью ревью не подменяй. Перед запуском `bb settings usage`: окно Codex занято больше 50% - всё равно запускай и напиши об этом в ответе.
+Одно ревью Full заняло около 65% 5-часового окна Codex Plus. Поэтому ревьюер читает только PRD, `copy_deck.md`, `wireframes.md` и `solution_options.md` - не исследования и не метрики. Ревьюер в Lite и Full - всегда Codex (ChatGPT) `gpt-6.2-sol` · `xhigh`. Claude-моделью ревью не подменяй. Перед запуском `bb settings usage`: окно Codex занято больше 50% - всё равно запускай и напиши об этом в ответе.
 
 ## Браузер и съёмка
 

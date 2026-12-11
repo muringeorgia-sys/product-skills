@@ -1,0 +1,132 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { pick, readUsage } from './pick.mjs';
+const fixture = name => JSON.parse(readFileSync(new URL(`fixtures/${name}.json`, import.meta.url), 'utf8'));
+const now = Date.parse('2026-12-06T13:00:00Z');
+const options = { now };
+const provider = (u,id) => u.providers.find(p=>p.id===id);
+const window = (u,id,kind) => provider(u,id).windows.find(w=>w.kind===kind);
+const cli = (...args) => spawnSync(process.execPath,[fileURLToPath(new URL('./pick.mjs',import.meta.url)),...args],{encoding:'utf8'});
+test('Max 5 ч 95%: оркестратор переходит на Personal',()=>{
+ const r=pick('orchestrator',fixture('max-five-hour'),options);assert.equal(r.provider,'acp-codex-personal');assert.match(r.reason,/95%/);
+});
+test('Max неделя 97%: оркестратор переходит на Personal, Fable 0% не подменяет неделю',()=>{
+ const r=pick('orchestrator',fixture('max-weekly'),options);assert.equal(r.provider,'acp-codex-personal');assert.match(r.reason,/97%/);
+});
+test('Personal 5 ч 95%: code переходит на Max worker',()=>{
+ const r=pick('code',fixture('personal-five-hour'),options);assert.equal(r.provider,'claude-code');assert.equal(r.profile,'worker');
+});
+test('Enterprise overdrawn, Personal и Max исчерпаны: code на Claude API',()=>{
+ const r=pick('code',fixture('enterprise-overdrawn'),options);assert.equal(r.provider,'acp-claude-api');assert.equal(r.model,'sonnet');assert.match(r.reason,/overdrawn/);
+});
+test('сохранённый реальный Usage 4: code на Personal',()=>{
+ const u=fixture('usage-real-2026-12-06');const r=pick('code',u,{now:Date.parse(u.at)});assert.equal(r.provider,'acp-codex-personal');assert.equal(r.model,'gpt-6.1-sol');assert.equal(r.reasoning,'medium');
+});
+test('живой Usage 4 имеет проценты; code выбирает первый доступный пул',()=>{
+ const u=readUsage();assert.ok(Array.isArray(u.providers));assert.ok(u.providers.some(p=>p.windows.some(w=>typeof w.usedPercent==='number')));
+ const r=pick('code',u);assert.ok(r.waiting || u.providers.some(p=>p.id===r.provider && p.enabled));
+});
+test('нет данных: ждать, процент не заменяется нулём',()=>{
+ const u=fixture('max-five-hour');delete window(u,'acp-codex-personal','five-hour').usedPercent;
+ const r=pick('review',u,options);assert.equal(r.waiting,true);assert.match(r.reasons[0],/нет окна/);assert.ok(r.nextReset);
+ assert.equal(pick('code',{providers:[]},options).nextReset,null);
+});
+test('недельный темп и его граница: 50% для worker, 70% для Personal',()=>{
+ const u=fixture('personal-five-hour');window(u,'acp-codex-personal','five-hour').usedPercent=0;
+ window(u,'acp-codex-personal','weekly').usedPercent=70;
+ assert.equal(pick('code',u,options).provider,'acp-codex-personal');
+ window(u,'acp-codex-personal','weekly').usedPercent=70.01;window(u,'claude-code','weekly').usedPercent=50;
+ assert.equal(pick('code',u,options).provider,'claude-code');
+ window(u,'claude-code','weekly').usedPercent=50.01;assert.equal(pick('code',u,options).provider,'codex');
+});
+test('точные пороги: 90 Personal, 60 worker, 80 месяц, 10 день закрывают пул',()=>{
+ const u=fixture('personal-five-hour');window(u,'acp-codex-personal','five-hour').usedPercent=90;window(u,'claude-code','five-hour').usedPercent=60;
+ assert.equal(pick('code',u,options).provider,'codex');
+ const api=provider(u,'acp-claude-api');api.windows[0].usedPercent=80;assert.equal(pick('pngCheck',u,options).waiting,true);
+ api.windows[0].usedPercent=0;api.windows[1].usedPercent=10;assert.equal(pick('pngCheck',u,options).waiting,true);
+});
+test('выключенный пул и некорректный resetsAt недоступны',()=>{
+ const u=fixture('max-five-hour');provider(u,'acp-codex-personal').enabled=false;assert.equal(pick('code',u,options).provider,'codex');
+ provider(u,'acp-codex-personal').enabled=true;window(u,'acp-codex-personal','weekly').resetsAt='bad';assert.equal(pick('code',u,options).provider,'codex');
+});
+test('--skip и waiting CLI: JSON, код 2, ближайший сброс',()=>{
+ const f=fileURLToPath(new URL('fixtures/enterprise-overdrawn.json',import.meta.url));
+ const r=cli('code','--json','--usage-file',f,'--skip','acp-claude-api','--now',new Date(now).toISOString());assert.equal(r.status,2);const j=JSON.parse(r.stdout);assert.equal(j.waiting,true);assert.equal(j.nextReset,'2026-12-06T18:00:00.000Z');
+ const selected=pick('code',fixture('personal-five-hour'),{now,skip:['claude-code']});assert.equal(selected.provider,'codex');
+});
+test('конфиг: routes сохранены, цепочки синхронны, API cap передаётся',()=>{
+ const c=JSON.parse(readFileSync(new URL('../config.json',import.meta.url),'utf8'));assert.ok(c.routes);
+ for(const [role,chain] of Object.entries(c.chains)) for(const k of ['provider','model','reasoning']) assert.equal(c.routes[role][k],chain[0][k]);
+ assert.equal(c.reviewOverflow.provider,'codex');assert.equal(c.reviewOverflow.maxRounds,5);
+ const r=pick('hard',fixture('enterprise-overdrawn'),options);assert.equal(r.maxUsdPerTicket,15);
+});
+test('конец недели: Personal 96–100% и Max worker 96–100% закрыты за 12 ч до сброса',()=>{
+ for(const percent of [96,97,98,99,100]) {
+  const u=fixture('personal-five-hour');
+  for(const id of ['claude-code','acp-codex-personal']) {
+   window(u,id,'five-hour').usedPercent=0;
+   window(u,id,'weekly').usedPercent=percent;
+   window(u,id,'weekly').resetsAt=new Date(now+12*3600000).toISOString();
+  }
+  assert.equal(pick('code',u,options).provider,'codex',`weekly ${percent}%`);
+ }
+});
+test('потолки включительны: Personal 95%, Max worker 85%; orchestrator без изменений',()=>{
+ const u=fixture('personal-five-hour');
+ for(const id of ['claude-code','acp-codex-personal']) {
+  window(u,id,'five-hour').usedPercent=0;
+  window(u,id,'weekly').resetsAt=new Date(now+12*3600000).toISOString();
+ }
+ window(u,'acp-codex-personal','weekly').usedPercent=95;
+ assert.equal(pick('code',u,options).provider,'acp-codex-personal');
+ window(u,'acp-codex-personal','weekly').usedPercent=95.01;
+ window(u,'claude-code','weekly').usedPercent=85;
+ assert.equal(pick('code',u,options).provider,'claude-code');
+ window(u,'claude-code','weekly').usedPercent=85.01;
+ assert.equal(pick('code',u,options).provider,'codex');
+ window(u,'claude-code','weekly').usedPercent=94.99;
+ assert.equal(pick('orchestrator',u,options).provider,'claude-code');
+ window(u,'claude-code','weekly').usedPercent=95;
+ assert.notEqual(pick('orchestrator',u,options).provider,'claude-code');
+});
+test('nextReset: открытые окна не влияют, учитывается только блокирующая неделя',()=>{
+ const u=fixture('max-weekly');
+ window(u,'claude-code','five-hour').resetsAt=new Date(now+2*3600000).toISOString();
+ const weekly=window(u,'claude-code','weekly').resetsAt;
+ const r=pick('orchestrator',u,{now,skip:['acp-codex-personal','acp-claude-api']});
+ assert.equal(r.waiting,true);assert.equal(r.nextReset,new Date(weekly).toISOString());
+});
+test('nextReset: минимальный из блокирующих сбросов, включая пять часов',()=>{
+ const u=fixture('max-weekly');
+ window(u,'claude-code','five-hour').usedPercent=95;
+ window(u,'claude-code','five-hour').resetsAt=new Date(now+2*3600000).toISOString();
+ const r=pick('orchestrator',u,{now,skip:['acp-codex-personal','acp-claude-api']});
+ assert.equal(r.nextReset,new Date(now+2*3600000).toISOString());
+});
+test('CLI --now: дата процесса не влияет на fixtures; неверный ISO отклонён',()=>{
+ const f=fileURLToPath(new URL('fixtures/max-weekly.json',import.meta.url));
+ const r=cli('orchestrator','--json','--usage-file',f,'--skip','acp-codex-personal,acp-claude-api','--now',new Date(now).toISOString());
+ assert.equal(r.status,2);assert.equal(JSON.parse(r.stdout).nextReset,new Date(fixture('max-weekly').providers[0].windows[1].resetsAt).toISOString());
+ assert.equal(cli('code','--now','bad').status,1);
+});
+test('UTF-8: comment и все notes восстановлены без вопросительных знаков',()=>{
+ const raw=readFileSync(new URL('../config.json',import.meta.url),'utf8');const c=JSON.parse(raw);
+ assert.ok(!raw.includes('?'));assert.match(c._comment,/пороги доступности/);assert.match(c._comment,/pick.mjs/);
+ assert.equal(c.chains.orchestrator[1].note,'Новый тред через handoff; только при недельном лимите Max (≥ 95%); при 5-часовом — короткие ответы и ждать сброса');
+ assert.equal(c.chains.orchestrator[2].note,'Мост до 1 часа');
+ assert.equal(c.chains.claude[1].note,'Задачи с MCP только после проверки T06 providers');
+ assert.equal(c.chains.arena[1].note,'Только PRD');
+ assert.match(c.reviewOverflow.use,/Круги 6–10/);
+ assert.equal(c.chains.review[0].reasoning,'high');
+});
+for (const [role, effort] of [['review','high'],['reviewPrd','xhigh']]) {
+ test(`${role}: Personal и Max worker сохраняют ${effort}`,()=>{
+  const a=pick(role,fixture('max-five-hour'),options);assert.equal(a.provider,'acp-codex-personal');assert.equal(a.reasoning,effort);
+  const b=pick(role,fixture('personal-five-hour'),options);assert.equal(b.provider,'claude-code');assert.equal(b.reasoning,effort);assert.equal(b.profile,'worker');
+  const c=JSON.parse(readFileSync(new URL('../config.json',import.meta.url),'utf8'));assert.deepEqual(c.reviewRounds,{prd:5,default:2});assert.equal(c.maxReviewRounds,5);
+  const r=cli(role,'--json','--usage-file',fileURLToPath(new URL('fixtures/max-five-hour.json',import.meta.url)),'--now',new Date(now).toISOString());assert.equal(r.status,0);assert.equal(JSON.parse(r.stdout).reasoning,effort);
+ });
+}

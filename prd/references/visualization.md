@@ -1,6 +1,6 @@
 # Раздел 4 PRD: визуализация
 
-> Ссылки внутри текста: «шаг 4 Процесса» - `visualization.md`, «шаг 5» - `analytics-rules.md`, «шаг 7» и humanizer - `cleanup.md`, «Второе мнение Codex» - `review.md`, «Главное правило» - `prd-template.md`. Все файлы лежат в `~/.claude/skills/prd/references/`.
+> Ссылки внутри текста: «шаг 4 Процесса» - `visualization.md`, «шаг 5» - `analytics-rules.md`, «шаг 7» и чистка - `cleanup.md`, «Второе мнение Codex» - `review.md`, «Главное правило» - `prd-template.md`. Все файлы лежат в `~/.claude/skills/prd/references/`.
 
 Раздел обязателен - именно он экономит абзацы текста. Выбор типа:
 

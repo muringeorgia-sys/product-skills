@@ -20,7 +20,7 @@ const flag = (n) => args.includes(n);
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
 
 const PROJECT = path.resolve(opt('--project') || process.cwd());
-const REDASH = 'http://92.204.189.31:8082';
+const REDASH = 'https://redash.mashina.kg';
 const JIRA_CLI = path.join(PROJECT, '03_scripts', 'stable', 'jira_cli', 'jira.mjs');
 
 // ---------- даты (Asia/Bishkek, UTC+6, без перехода на летнее время) ----------

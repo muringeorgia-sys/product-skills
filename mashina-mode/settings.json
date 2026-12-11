@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "note": "Источник правды скилла mashina-mode: режимы, цепочки, ворота, арена. Правится в панели bb «Конвейер PRD» или через 03_scripts/stable/prd_skill/core.mjs проекта Mashina.kg (--skill mashina-mode). Тексты скилла держат значения в метках <!--p:…--> и блоках <!--gen:…-->; руками метки не менять. Список режимов в шапке SKILL.md (description) собирается из modes.",
+  "modelNames": {},
+  "modes": [
+    {
+      "id": "understand",
+      "label": "Разобраться",
+      "when": "идея сырая, «стоит ли делать», «как подойти»",
+      "chain": [
+        {
+          "name": "ambition",
+          "note": "(короткий)"
+        },
+        {
+          "name": "/prd",
+          "note": "до стоп-точки «Концепция»"
+        }
+      ],
+      "result": "`concept.md` с решениями PO",
+      "planForm": "none"
+    },
+    {
+      "id": "prd",
+      "label": "PRD",
+      "when": "фича понятна, нужны требования",
+      "chain": [
+        {
+          "name": "/prd",
+          "note": "(Lite; Full — по слову PO)"
+        }
+      ],
+      "result": "`<Фича>.md` + сравнение или макет",
+      "planForm": "full"
+    },
+    {
+      "id": "prd-prototype",
+      "label": "PRD + прототип",
+      "when": "нужен кликабельный экран",
+      "chain": [
+        {
+          "name": "/prd"
+        },
+        {
+          "name": "mashina-designer"
+        },
+        {
+          "name": "mashina-design-reviewer"
+        }
+      ],
+      "result": "PRD + `<Фича>.web/mobile.prototype.html` + ревью",
+      "planForm": "required"
+    },
+    {
+      "id": "release",
+      "label": "Под выпуск",
+      "when": "PRD готов, фича идёт в релиз",
+      "chain": [
+        {
+          "name": "analytics-spec"
+        },
+        {
+          "name": "feature-launch-planning"
+        },
+        {
+          "name": "release-channel-copy"
+        },
+        {
+          "name": "marketing-editor"
+        }
+      ],
+      "result": "ТЗ на разметку, план коммуникаций, тексты",
+      "planForm": "required"
+    },
+    {
+      "id": "revenue",
+      "label": "Под план выручки",
+      "when": "«как добрать выручку», «что сделать под план»",
+      "chain": [
+        {
+          "name": "mashina-mechanics"
+        },
+        {
+          "text": "выбор PO"
+        },
+        {
+          "text": "режим «PRD» по выбранной гипотезе"
+        }
+      ],
+      "result": "топ-3 гипотезы, затем PRD",
+      "planForm": "unset"
+    }
+  ],
+  "params": {
+    "gate.rounds": {
+      "group": "Ворота",
+      "label": "Кругов правки после «ВЕРНУТЬ» на этапе, до",
+      "type": "number",
+      "value": 3,
+      "min": 1,
+      "max": 10
+    },
+    "gate.check.design": {
+      "group": "Ворота",
+      "label": "Вид проверки: прототип и макет",
+      "type": "text",
+      "value": "design.md"
+    },
+    "gate.check.texts": {
+      "group": "Ворота",
+      "label": "Вид проверки: тексты",
+      "type": "text",
+      "value": "texts.md"
+    },
+    "gate.check.requirements": {
+      "group": "Ворота",
+      "label": "Вид проверки: ТЗ и план",
+      "type": "text",
+      "value": "requirements.md"
+    },
+    "arena.words": {
+      "group": "Арена",
+      "label": "Слова PO, включающие арену",
+      "type": "text",
+      "value": "«варианты», «арена», «сравни подходы»"
+    }
+  },
+  "flows": {},
+  "roles": []
+}

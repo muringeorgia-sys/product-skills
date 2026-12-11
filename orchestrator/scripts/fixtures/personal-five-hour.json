@@ -1,0 +1,103 @@
+{
+  "at": "2026-12-06T13:00:00Z",
+  "providers": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code · Max",
+      "enabled": true,
+      "estimated": false,
+      "stale": false,
+      "dataAt": "2026-12-06T13:26:33.958Z",
+      "windows": [
+        {
+          "label": "Current session",
+          "usedPercent": 0,
+          "resetsAt": "2026-12-06T18:00:00Z",
+          "kind": "five-hour",
+          "overdrawn": false
+        },
+        {
+          "label": "Weekly limit",
+          "usedPercent": 0,
+          "resetsAt": "2026-12-10T01:00:00Z",
+          "kind": "weekly",
+          "overdrawn": false
+        },
+        {
+          "label": "Fable",
+          "usedPercent": 0,
+          "resetsAt": "2026-12-10T01:00:00Z",
+          "kind": "weekly",
+          "overdrawn": false
+        }
+      ]
+    },
+    {
+      "id": "codex",
+      "name": "Codex · Enterprise",
+      "enabled": true,
+      "estimated": true,
+      "budget": "Доступно сегодня с переносом: -236,86 млн токенов (≈-66,93 $). Норма: 17,7 млн/день. Курс: 3 539 005 токенов/$",
+      "windows": [
+        {
+          "label": "Сегодня / доступно с переносом",
+          "usedPercent": 0,
+          "resetsAt": "2026-12-06T18:00:00Z",
+          "overdrawn": false
+        },
+        {
+          "label": "Месяц / месячная норма",
+          "usedPercent": 0,
+          "resetsAt": "2026-12-06T18:00:00Z",
+          "overdrawn": false
+        }
+      ],
+      "stale": false
+    },
+    {
+      "id": "acp-codex-personal",
+      "name": "Codex Personal · Plus",
+      "enabled": true,
+      "estimated": false,
+      "windows": [
+        {
+          "label": "5 часов",
+          "usedPercent": 95,
+          "resetsAt": "2026-12-06T18:00:00Z",
+          "kind": "five-hour",
+          "overdrawn": false
+        },
+        {
+          "label": "Неделя",
+          "usedPercent": 0,
+          "resetsAt": "2026-12-10T01:00:00Z",
+          "kind": "weekly",
+          "overdrawn": false
+        }
+      ],
+      "stale": false
+    },
+    {
+      "id": "acp-claude-api",
+      "name": "Claude Code API",
+      "enabled": true,
+      "estimated": true,
+      "budget": "Бюджет месяца: 100 USD; сегодняшний % от того же бюджета",
+      "windows": [
+        {
+          "label": "Месяц",
+          "usedPercent": 0,
+          "resetsAt": "2026-12-06T18:00:00Z",
+          "overdrawn": false
+        },
+        {
+          "label": "Сегодня / бюджет месяца",
+          "usedPercent": 0,
+          "resetsAt": "2026-12-06T18:00:00Z",
+          "overdrawn": false
+        }
+      ],
+      "stale": false
+    }
+  ]
+}

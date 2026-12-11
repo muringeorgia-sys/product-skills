@@ -32,10 +32,10 @@ Comet = браузер пользователя через расширение 
 
 ## 2. Redash
 
-- Адрес: `http://92.204.189.31:8082`. Список дашбордов Mashina: `/dashboards?order=-created_at&q=mashina`.
+- Адрес: `https://redash.mashina.kg`. Список дашбордов Mashina: `/dashboards?order=-created_at&q=mashina`.
 - **API напрямую** (ключ в переменной Windows `REDASH_API_KEY`, уровень User; ключ не печатаешь, в файлы не пишешь):
   ```
-  powershell.exe -NoProfile -Command '$k=[Environment]::GetEnvironmentVariable("REDASH_API_KEY","User"); Invoke-RestMethod -Uri "http://92.204.189.31:8082/api/queries/326" -Headers @{Authorization="Key $k"}'
+  powershell.exe -NoProfile -Command '$k=[Environment]::GetEnvironmentVariable("REDASH_API_KEY","User"); Invoke-RestMethod -Uri "https://redash.mashina.kg/api/queries/326" -Headers @{Authorization="Key $k"}'
   ```
   - Через bash + curl ключ не вытаскиваешь — только PowerShell.
   - Кириллица в выводе PowerShell ломается: пиши результат в файл `tmp/` через `ConvertTo-Json | Out-File -Encoding utf8` и читай Read.

@@ -9,7 +9,7 @@
   "params": {
     "prd.lite.words": {
       "group": "Объём PRD",
-      "label": "Слов в разделах 1–4, Lite",
+      "label": "Слов прозы в разделах 1–4 (без таблиц), Lite",
       "type": "number",
       "value": 600,
       "min": 100,
@@ -17,7 +17,7 @@
     },
     "prd.full.words": {
       "group": "Объём PRD",
-      "label": "Слов в разделах 1–4, Full",
+      "label": "Слов прозы в разделах 1–4 (без таблиц), Full",
       "type": "number",
       "value": 1200,
       "min": 100,
@@ -168,6 +168,14 @@
         {
           "file": "references/routing.md",
           "pattern": "--model {v} "
+        },
+        {
+          "file": "references/review.md",
+          "pattern": "модель `{v}`"
+        },
+        {
+          "file": "references/routing.md",
+          "pattern": "всегда Codex (ChatGPT) `{v}`"
         }
       ]
     },
@@ -208,6 +216,34 @@
       "value": 12,
       "min": 1,
       "max": 50
+    },
+    "gate.rounds": {
+      "group": "Ревью",
+      "label": "Кругов ворот критика, до",
+      "type": "number",
+      "value": 3,
+      "min": 1,
+      "max": 5
+    },
+    "gate.liteModel": {
+      "group": "Ревью",
+      "label": "Модель критика в Lite (Agent model)",
+      "type": "select",
+      "value": "sonnet",
+      "options": [
+        "sonnet",
+        "opus"
+      ],
+      "plain": [
+        {
+          "file": "references/routing.md",
+          "pattern": "Lite: `model: {v}`"
+        },
+        {
+          "file": "references/review.md",
+          "pattern": "Lite: `model: {v}`"
+        }
+      ]
     }
   },
   "roles": [
@@ -293,9 +329,17 @@
       "fallback": "Codex недоступен — ревью не подменяется: конвейер доделывает без него и пишет «Codex: недоступен»"
     },
     {
+      "id": "prd-critic",
+      "role": "Критик",
+      "does": "Ворота: проверяет концепцию, PRD и пакет по скиллу mashina-principles, вердикт «ПРИНЯТО» или «ВЕРНУТЬ» со списком нарушений. Документ не правит",
+      "writes": [
+        "вердикт в ответе (оркестратор сохраняет critic_review.md)"
+      ]
+    },
+    {
       "id": "prd-cleanup",
       "role": "Чистка",
-      "does": "humanizer и проверка лимитов PRD скриптом prd_tools.js check",
+      "does": "механика после чистки писателем: лимиты, таблицы, вывод prd_tools.js check",
       "writes": [
         "<Фича>.md (только правит)"
       ]
@@ -359,6 +403,10 @@
     {
       "title": "Сбой",
       "text": "Один повтор тем же агентом, затем «частично» в ответе и run_log.md"
+    },
+    {
+      "title": "Ворота",
+      "text": "Критик проверяет по mashina-principles. «ВЕРНУТЬ» - нарушения автору, затем снова критик, всего до {{gate.rounds}} кругов. Лимит исчерпан - сдача, незакрытое строкой в ответе"
     }
   ],
   "flows": {
@@ -367,7 +415,7 @@
       "label": "Lite",
       "short": "Lite",
       "trigger": "/prd, «напиши PRD», «мини-ТЗ»",
-      "result": "<Фича>.md в папке спринта + сравнение <Фича>.before-after.html или только PRD (выбор на приёме; Figma - по команде PO) · лимит {{prd.lite.words}} слов в разделах 1–4, до {{prd.lite.criteria}} критериев приёмки",
+      "result": "<Фича>.md в папке спринта + сравнение <Фича>.before-after.html по умолчанию (только PRD или Figma - по явному выбору PO) · лимит {{prd.lite.words}} слов прозы в разделах 1–4 (таблицы не считаются), до {{prd.lite.criteria}} критериев приёмки",
       "steps": [
         {
           "tag": "0",
@@ -377,7 +425,7 @@
               {
                 "actor": "user",
                 "via": "AskUserQuestion",
-                "label": "только то, чего нет во входе: кто пользователь, что меняем, как поймём, что готово; всегда - визуализация: HTML-сравнение или без дизайна (Figma не предлагать)"
+                "label": "только то, чего нет во входе: кто пользователь, что меняем, как поймём, что готово; HTML «сейчас / будет» по умолчанию; визуализацию уточнить только при упоминании PO Figma, если результат ещё не задан"
               }
             ],
             [
@@ -393,7 +441,7 @@
               }
             ]
           ],
-          "note": "Задача похожа на крупную — одной строкой напомнит про Full и продолжит в Lite.",
+          "note": "Задача похожа на крупную — одной строкой напомнит про Full и продолжит в Lite. При входе зафиксируй время старта; после создания папки материалов сразу запиши его в run_log.md, в Lite и Full.",
           "handoff": "пути к brief.md и PRD",
           "id": "lite-0",
           "gen": false
@@ -404,37 +452,58 @@
           "groups": [
             [
               {
+                "actor": "orchestrator",
+                "via": "Bash",
+                "label": "снимки до концепции (любая визуализация)",
+                "in": [
+                  "brief.md",
+                  "экраны фичи на проде",
+                  "ссылки-бенчмарки из описания Jira"
+                ],
+                "out": [
+                  "evidence/now_<S>_<desktop|mobile>.jpg",
+                  "evidence/benchmark_<S>_<desktop|mobile>.jpg",
+                  "brief.md: URL, экран, платформа, дата, пути к снимкам и «как сейчас» из Jira"
+                ],
+                "text": "Оркестратор готовит и проверяет снимки прода и бенчмарков из Jira по разделу «Снимки до концепции», дожидается завершения съёмки и передаёт готовые пути агенту"
+              }
+            ],
+            [
+              {
                 "actor": "prd-core-pm-lite",
                 "via": "Agent",
                 "label": "проход «концепция»",
                 "in": [
-                  "brief.md",
-                  "прод mashina.kg",
+                  "brief.md: «как сейчас» из Jira и индекс снимков",
+                  "evidence/now_*",
+                  "evidence/benchmark_*",
                   "данные по external-systems.md"
                 ],
                 "out": [
                   "concept.md: идея, 3–5 шагов, до {{concept.questions}} решений PO"
                 ],
-                "text": "`prd-core-pm-lite`, проход «концепция»: пути к `brief.md`, `concept.md` и PRD"
-              },
+                "text": "`prd-core-pm-lite`, проход «концепция»: пути к `brief.md`, снимкам `evidence/now_*` и `evidence/benchmark_*`, `concept.md` и PRD; сверка и решения - `roles/core-pm.md`, «Концепция»"
+              }
+            ],
+            [
               {
-                "actor": "orchestrator",
-                "via": "Bash",
-                "label": "снимки прода экранов из brief (визуализация HTML)",
+                "actor": "prd-critic",
+                "via": "Agent",
+                "label": "ворота «концепция»",
                 "in": [
-                  "brief.md",
-                  "прод mashina.kg"
+                  "concept.md",
+                  "brief.md"
                 ],
                 "out": [
-                  "evidence/now_<S>_<desktop|mobile>.jpg"
+                  "вердикт в ответе"
                 ],
-                "text": "при визуализации HTML - сам снимаешь прод в фоне (Bash `run_in_background`): `render_html.js` по экранам из `brief.md` в `evidence/now_<S>_<desktop|mobile>.jpg` (`before-after.md`, «Скриншоты прода»), дизайнер берёт снимки готовыми"
+                "text": "ворота «концепция»: `prd-critic` (Agent tool: `model: {{gate.liteModel}}`, effort high) (`mashina-principles`, `requirements.md`, раздел «Концепция») - пути к `concept.md` и `brief.md`; после ответа - проверка формата `scripts/check_verdict.mjs` (`review.md`, «Формат вердикта»)"
               }
             ]
           ],
-          "note": "Без ответа пользователя даже концепция будет пустой — агент вернёт до 3 вопросов, оркестратор задаст их тебе и передаст ответы тому же агенту.",
-          "handoff": "concept.md",
-          "text": "Вернул вопросы вместо концепции - задай пользователю и передай ответы ему же.",
+          "note": "Без ответа пользователя даже концепция будет пустой — агент вернёт до 3 вопросов, оркестратор задаст их тебе и передаст ответы тому же агенту. Затем критик проверяет концепцию до показа тебе.",
+          "handoff": "concept.md: сверка Jira с продом, места показа, решения PO и допущения",
+          "text": "Вернул вопросы вместо концепции - задай пользователю и передай ответы ему же. «ВЕРНУТЬ» критика - нарушения тому же `prd-core-pm-lite` через SendMessage и снова критик, до {{gate.rounds}} кругов; затем стоп-точка.",
           "id": "lite-1",
           "gen": true,
           "concept": true
@@ -504,8 +573,52 @@
           "gen": true
         },
         {
+          "id": "lite-4-prepare",
           "tag": "3",
-          "title": "Ревью и сравнение «сейчас / будет»",
+          "title": "Актуальное сравнение и проверки перед ревью",
+          "gen": true,
+          "groups": [
+            [
+              {
+                "actor": "prd-product-designer",
+                "via": "Agent",
+                "label": "HTML: собрать актуальное сравнение и дождаться завершения",
+                "in": [
+                  "<Фича>.md",
+                  "brief.md",
+                  "прод mashina.kg"
+                ],
+                "out": [
+                  "before_after.json",
+                  "evidence/now_*, next_*",
+                  "<Фича>.before-after.html",
+                  "либо блокер и причина частичной сдачи"
+                ],
+                "text": "при визуализации HTML - `prd-product-designer` в режиме «сейчас / будет» (`run_in_background`) - пути к PRD, `brief.md`, папке материалов и `<Фича>.before-after.html`; дождись ответа дизайнера. Обработай результат ожидания по `review.md`, «Ожидание сравнения и блокер дизайнера»: готовое актуальное сравнение либо явно оформленная частичная сдача; блокер «нет снимка» решается здесь по `before-after.md`, а не после ворот"
+              }
+            ],
+            [
+              {
+                "actor": "orchestrator",
+                "via": "Bash",
+                "label": "проверки после актуального HTML",
+                "in": [
+                  "<Фича>.md",
+                  "brief.md",
+                  "актуальный before_after.json при HTML либо оформленный блокер и причина частичной сдачи"
+                ],
+                "out": [
+                  "checks.txt"
+                ],
+                "text": "Оркестратор запускает проверки по `review.md`, «Проверки без модели», и перезаписывает `checks.txt`: при HTML - после актуального сравнения либо после оформления частичной сдачи по разделу «Ожидание сравнения и блокер дизайнера», с отметкой «повторы с HTML: не проверены - <причина>»; при визуализации «нет» или Figma - «повторы с HTML: неприменимо - HTML не выбран»"
+              }
+            ]
+          ],
+          "note": "До ворот дождаться ответа дизайнера: готовое сравнение либо разрешённый блокер и частичная сдача. Отсутствующие файлы после блокера не ожидаются. Затем checks.txt и критик."
+        },
+        {
+          "tag": "3",
+          "title": "Независимое ревью двумя моделями",
           "groups": [
             [
               {
@@ -521,27 +634,26 @@
                 "text": "ревью по `review.md` (Lite): Codex {{reviewer.model:code}} · {{reviewer.effort:code}}"
               },
               {
-                "actor": "prd-product-designer",
+                "actor": "prd-critic",
                 "via": "Agent",
-                "label": "сейчас / будет",
+                "label": "ворота «PRD»",
                 "in": [
                   "<Фича>.md",
                   "brief.md",
-                  "прод mashina.kg"
+                  "checks.txt"
                 ],
                 "out": [
-                  "before_after.json",
-                  "evidence/now_*, next_*",
-                  "<Фича>.before-after.html"
+                  "вердикт в ответе"
                 ],
-                "text": "при визуализации HTML - `prd-product-designer` в режиме «сейчас / будет» (`run_in_background`) - пути к PRD, `brief.md`, папке материалов и `<Фича>.before-after.html`"
+                "text": "`prd-critic` (Agent tool: `model: {{gate.liteModel}}`, effort high), ворота «PRD» (`mashina-principles`: требования и тексты) - абсолютные пути к PRD, `brief.md` и свежему `checks.txt`; ответ сохрани в `critic_review.md`; после ответа - проверка формата `scripts/check_verdict.mjs` (`review.md`, «Формат вердикта»)"
               }
             ]
           ],
-          "note": "Параллельно: ревью Codex и дизайнер в фоне. Проход 3 изменил разделы 3, 6 или «Текст» — дизайнер пересобирает сравнение. При визуализации «нет» или Figma дизайнер не запускается.",
+          "note": "При HTML сначала дождаться актуального сравнения, затем обновить checks.txt, затем независимые Codex и критик. При визуализации «нет» или Figma дизайнер не запускается; неприменимость HTML-проверки отмечается явно.",
           "handoff": "замечания — тому же агенту, оркестратор их не оценивает",
           "id": "lite-4",
-          "gen": true
+          "gen": true,
+          "joinPrev": true
         },
         {
           "tag": "4",
@@ -553,24 +665,105 @@
                 "via": "SendMessage",
                 "label": "проход 3",
                 "in": [
-                  "замечания"
+                  "codex_review.md",
+                  "critic_review.md"
                 ],
                 "out": [
                   "<Фича>.md"
                 ],
-                "text": "Замечания ревью передай `prd-core-pm-lite` через SendMessage на проход 3, сам не оценивай"
+                "text": "Замечания Codex и критика передай `prd-core-pm-lite` через SendMessage на проход 3 - пути к `codex_review.md` и `critic_review.md`, сам не оценивай"
+              }
+            ],
+            [
+              {
+                "actor": "prd-product-designer",
+                "via": "SendMessage",
+                "label": "HTML: пересборка после правок до повторных ворот",
+                "in": [
+                  "изменения PRD из ответа Core PM",
+                  "<Фича>.md"
+                ],
+                "out": [
+                  "актуальный before_after.json",
+                  "актуальный <Фича>.before-after.html",
+                  "либо блокер и причина частичной сдачи"
+                ],
+                "text": "при HTML: если правки изменили разделы 3, 6, «Текст» или сравнение, передай изменения дизайнеру через SendMessage и дождись ответа; если пересборка не нужна, проверь актуальность относительно текущего PRD. Обработай результат ожидания по `review.md`, «Ожидание сравнения и блокер дизайнера»: готовое актуальное сравнение либо явно оформленная частичная сдача; блокер «нет снимка» решается здесь по `before-after.md`, а не после ворот"
+              }
+            ],
+            [
+              {
+                "actor": "orchestrator",
+                "via": "Bash",
+                "label": "проверки после актуального HTML",
+                "in": [
+                  "<Фича>.md",
+                  "brief.md",
+                  "актуальный before_after.json при HTML либо оформленный блокер и причина частичной сдачи"
+                ],
+                "out": [
+                  "checks.txt"
+                ],
+                "text": "Оркестратор запускает проверки по `review.md`, «Проверки без модели», и перезаписывает `checks.txt`: при HTML - после актуального сравнения либо после оформления частичной сдачи по разделу «Ожидание сравнения и блокер дизайнера», с отметкой «повторы с HTML: не проверены - <причина>»; при визуализации «нет» или Figma - «повторы с HTML: неприменимо - HTML не выбран»"
+              }
+            ],
+            [
+              {
+                "actor": "prd-critic",
+                "via": "Agent",
+                "label": "повторная проверка",
+                "in": [
+                  "<Фича>.md",
+                  "critic_review.md",
+                  "ответ Core PM",
+                  "checks.txt",
+                  "review_decisions.md: полный разбор замечаний"
+                ],
+                "out": [
+                  "вердикт в ответе"
+                ],
+                "text": "повторная проверка: `prd-critic` (Agent tool: `model: {{gate.liteModel}}`, effort high) - абсолютные пути к PRD, прошлому `critic_review.md`, свежему `checks.txt` и полному `review_decisions.md`: принятые и отклонённые замечания с причинами и меткой «сошлись / одна модель»; после ответа - проверка формата `scripts/check_verdict.mjs` (`review.md`, «Формат вердикта»)"
               }
             ]
           ],
-          "text": "При визуализации HTML: проход 3 изменил раздел 3, 6 или «Текст» - дизайнеру через SendMessage: что изменилось, пересобрать сравнение.",
           "joinPrev": true,
           "id": "lite-5",
-          "gen": true
+          "gen": true,
+          "text": "«ВЕРНУТЬ» - нарушения тому же `prd-core-pm-lite` через SendMessage; каждый круг выполняется в том же порядке: правки Core PM, при HTML - ответ дизайнера и актуальное сравнение либо оформленная частичная сдача по `review.md`, свежий `checks.txt`, затем критик (Agent tool: `model: {{gate.liteModel}}`, effort high). Всего до {{gate.rounds}} кругов; лимит исчерпан - дальше, незакрытое строкой «Ворота: не закрыто» в ответе. Спор об отклонённом «сошлись» - по `review.md`, строкой PO без нового круга по этому пункту.",
+          "note": "Вместо одной итерации: правки проверяются, пока критик не примет или не кончатся круги."
         },
         {
           "tag": "5",
           "title": "Чистка",
           "groups": [
+            [
+              {
+                "actor": "orchestrator",
+                "via": "Bash",
+                "label": "слоп-линт",
+                "in": [
+                  "<Фича>.md"
+                ],
+                "out": [
+                  "checks.txt"
+                ],
+                "text": "Оркестратор запускает `prd_tools.js check` и перезаписывает `checks.txt`"
+              }
+            ],
+            [
+              {
+                "actor": "prd-core-pm-lite",
+                "via": "SendMessage",
+                "label": "проход «чистка»",
+                "in": [
+                  "checks.txt"
+                ],
+                "out": [
+                  "<Фича>.md"
+                ],
+                "text": "тот же `prd-core-pm-lite` через SendMessage, проход «чистка» (`roles/core-pm.md`) - путь к `checks.txt`"
+              }
+            ],
             [
               {
                 "actor": "prd-cleanup",
@@ -581,13 +774,44 @@
                 "out": [
                   "<Фича>.md"
                 ],
-                "text": "`prd-cleanup`"
+                "text": "`prd-cleanup` - механика: лимиты и таблицы"
+              }
+            ],
+            [
+              {
+                "actor": "orchestrator",
+                "via": "Bash",
+                "label": "проверка после чистки",
+                "in": [
+                  "<Фича>.md"
+                ],
+                "out": [
+                  "checks.txt"
+                ],
+                "text": "Оркестратор снова запускает `prd_tools.js check` и перезаписывает `checks.txt`"
+              }
+            ],
+            [
+              {
+                "actor": "prd-critic",
+                "via": "Agent",
+                "label": "ворота после чистки",
+                "in": [
+                  "<Фича>.md",
+                  "critic_review.md",
+                  "checks.txt"
+                ],
+                "out": [
+                  "вердикт в ответе"
+                ],
+                "text": "ворота после чистки: `prd-critic` (Agent tool: `model: {{gate.liteModel}}`, effort high) - абсолютные пути к PRD, прошлому `critic_review.md` и свежему `checks.txt`; после ответа - проверка формата `scripts/check_verdict.mjs` (`review.md`, «Формат вердикта»). «ВЕРНУТЬ» - нарушения тому же `prd-core-pm-lite` через SendMessage, свежий `checks.txt`, снова критик, до {{gate.rounds}} кругов; лимит исчерпан - строкой «Ворота: не закрыто» в ответе"
               }
             ]
           ],
-          "text": "Отдай результат; при визуализации Figma затем макет скиллом `requirements-to-design` (раздел «Отдать результат»).",
+          "text": "После чистки перейди в «Вопросы и допущения - только в чат», затем «Отдать результат»: финальные проверки и единая запись журнала выполняются там перед ответом PO.",
           "id": "lite-6",
-          "gen": true
+          "gen": true,
+          "note": "Язык и смысл правит писатель по слоп-линту, prd-cleanup - только механика; итоговую редакцию проверяет критик (решение PO 09.12.2026)."
         },
         {
           "tag": "итог",
@@ -599,6 +823,14 @@
                 "actor": "user",
                 "via": "AskUserQuestion",
                 "label": "только новые вопросы агента пачкой"
+              }
+            ],
+            [
+              {
+                "actor": "orchestrator",
+                "via": "порядок сдачи",
+                "label": "общий раздел «Отдать результат»",
+                "text": "Выполни общий раздел «Отдать результат»: все финальные проверки, правки и единственную запись журнала непосредственно перед ответом PO."
               }
             ],
             [
@@ -626,7 +858,7 @@
       "label": "Full",
       "short": "Full",
       "trigger": "«полный PRD», «Full», «с исследованием»",
-      "result": "<Фича>.md + папка <Фича>_материалы + при HTML <Фича>.design.html и <Фича>.before-after.html, при Figma макет в Figma · лимит {{prd.full.words}} слов в разделах 1–4, до {{prd.full.criteria}} критериев",
+      "result": "<Фича>.md + папка <Фича>_материалы + при HTML <Фича>.design.html и <Фича>.before-after.html, при Figma макет в Figma · лимит {{prd.full.words}} слов прозы в разделах 1–4 (таблицы не считаются), до {{prd.full.criteria}} критериев",
       "steps": [
         {
           "tag": "0",
@@ -636,7 +868,7 @@
               {
                 "actor": "user",
                 "via": "AskUserQuestion",
-                "label": "масштаб · роль бенчмарка · эпик и релиз · мобильный образец · визуализация: HTML или без дизайна"
+                "label": "масштаб · роль бенчмарка · эпик и релиз · мобильный образец; HTML «сейчас / будет» по умолчанию; визуализацию уточнить только при упоминании PO Figma, если результат ещё не задан"
               }
             ],
             [
@@ -653,7 +885,7 @@
               }
             ]
           ],
-          "note": "Показывает состав агентов, модели и оценку времени. Без твоего «да» не запускает. Материалы по экрану моложе 14 дней идут в brief готовыми — их агент не запускается.",
+          "note": "Показывает состав агентов, модели и оценку времени. Без твоего «да» не запускает. Материалы по экрану моложе 14 дней идут в brief готовыми — их агент не запускается. При входе зафиксируй время старта; после создания папки материалов сразу запиши его в run_log.md, в Lite и Full.",
           "handoff": "brief.md",
           "id": "full-0",
           "gen": false
@@ -719,26 +951,63 @@
           "groups": [
             [
               {
+                "actor": "orchestrator",
+                "via": "Bash",
+                "label": "снимки до концепции (любая визуализация)",
+                "in": [
+                  "brief.md",
+                  "экраны фичи на проде",
+                  "ссылки-бенчмарки из описания Jira"
+                ],
+                "out": [
+                  "evidence/now_<S>_<desktop|mobile>.jpg",
+                  "evidence/benchmark_<S>_<desktop|mobile>.jpg",
+                  "brief.md: URL, экран, платформа, дата, пути к снимкам и «как сейчас» из Jira"
+                ],
+                "text": "Оркестратор готовит и проверяет снимки прода и бенчмарков из Jira по разделу «Снимки до концепции», дожидается завершения съёмки и передаёт готовые пути агенту"
+              }
+            ],
+            [
+              {
                 "actor": "prd-core-pm",
                 "via": "Agent",
                 "label": "проход 1",
                 "in": [
                   "brief.md",
                   "research_brief.md",
-                  "metrics_and_hypotheses.md"
+                  "metrics_and_hypotheses.md",
+                  "evidence/now_*",
+                  "evidence/benchmark_*"
                 ],
                 "out": [
                   "solution_options.md",
                   "concept.md"
                 ],
-                "text": "`prd-core-pm` проход 1 - `solution_options.md` и `concept.md` для рекомендованного направления"
+                "text": "`prd-core-pm` проход 1 - `solution_options.md` и `concept.md` для рекомендованного направления; вход - `brief.md` с «как сейчас» из Jira, `research_brief.md`, `metrics_and_hypotheses.md` и готовые снимки `evidence/now_*`, `evidence/benchmark_*`; сверка и решения - `roles/core-pm.md`, «Концепция»"
+              }
+            ],
+            [
+              {
+                "actor": "prd-critic",
+                "via": "Agent",
+                "label": "ворота «концепция»",
+                "in": [
+                  "concept.md",
+                  "solution_options.md",
+                  "brief.md"
+                ],
+                "out": [
+                  "вердикт в ответе"
+                ],
+                "text": "ворота «концепция»: `prd-critic` (`mashina-principles`, `requirements.md`, раздел «Концепция») - пути к `concept.md`, `solution_options.md`, `brief.md`; после ответа - проверка формата `scripts/check_verdict.mjs` (`review.md`, «Формат вердикта»)"
               }
             ]
           ],
-          "note": "Джобы со статусом «подтверждён данными» или «гипотеза», 2–3 направления, одно рекомендовано. Концепция — для рекомендованного. PRD ещё не пишет.",
+          "note": "Джобы со статусом «подтверждён данными» или «гипотеза», 2–3 направления, одно рекомендовано. Концепция — для рекомендованного. PRD ещё не пишет. Затем критик проверяет концепцию до эскизов направлений.",
           "handoff": "solution_options.md + concept.md",
           "id": "full-2",
-          "gen": true
+          "gen": true,
+          "text": "«ВЕРНУТЬ» - нарушения `prd-core-pm` через SendMessage и снова критик, до {{gate.rounds}} кругов."
         },
         {
           "tag": "стоп",
@@ -866,7 +1135,7 @@
         },
         {
           "tag": "5",
-          "title": "Сборка и ревью",
+          "title": "Сборка и ревью двумя моделями",
           "groups": [
             [
               {
@@ -899,10 +1168,26 @@
                   "review_comments.md"
                 ],
                 "text": "ревью по `review.md`: Codex {{reviewer.model:code}} · {{reviewer.effort:code}}"
+              },
+              {
+                "actor": "prd-critic",
+                "via": "Agent",
+                "label": "ворота «пакет»",
+                "in": [
+                  "<Фича>.md",
+                  "copy_deck.md",
+                  "wireframes.md",
+                  "brief.md",
+                  "checks.txt"
+                ],
+                "out": [
+                  "вердикт в ответе"
+                ],
+                "text": "перед вызовом критика оркестратор обновляет `checks.txt` по `review.md`, «Проверки без модели», и передаёт абсолютный путь к нему; `prd-critic`, ворота «пакет» (`mashina-principles`: требования, тексты, дизайн) - пути к PRD, `copy_deck.md`, `wireframes.md`, `brief.md`, ответ сохрани в `critic_review.md`; после ответа - проверка формата `scripts/check_verdict.mjs` (`review.md`, «Формат вердикта»)"
               }
             ]
           ],
-          "note": "Исследования и метрики ревьюеру не передаются — ради экономии окна Codex.",
+          "note": "Codex и критик параллельно, независимо. Исследования и метрики ревьюеру не передаются — ради экономии окна Codex.",
           "handoff": "review_comments.md",
           "id": "full-6",
           "gen": true
@@ -917,7 +1202,8 @@
                 "via": "SendMessage",
                 "label": "проход 3",
                 "in": [
-                  "review_comments.md"
+                  "review_comments.md",
+                  "critic_review.md"
                 ],
                 "out": [
                   "<Фича>.md",
@@ -965,10 +1251,28 @@
                   "<Фича>.md"
                 ]
               }
+            ],
+            [
+              {
+                "actor": "prd-critic",
+                "via": "Agent",
+                "label": "повторная проверка",
+                "in": [
+                  "<Фича>.md",
+                  "copy_deck.md",
+                  "wireframes.md",
+                  "critic_review.md",
+                  "checks.txt",
+                  "review_decisions.md: полный разбор замечаний"
+                ],
+                "out": [
+                  "вердикт в ответе"
+                ]
+              }
             ]
           ],
-          "note": "Одна итерация. Чужие файлы Core PM не правит — отдаёт список авторам через оркестратора.",
-          "text": "`prd-core-pm` проход 3. Его список «кому - что исправить» - авторам через SendMessage, они правят свои файлы; затем снова `assemble`. При визуализации HTML: изменились разделы 3, 6, «Текст» или дизайн - дизайнер пересобирает `<Фича>.before-after.html`. Одна итерация.",
+          "note": "Core PM сводит замечания двух моделей. Чужие файлы Core PM не правит — отдаёт список авторам через оркестратора.",
+          "text": "`prd-core-pm` проход 3 - пути к `review_comments.md` и `critic_review.md`. Его список «кому - что исправить» - авторам через SendMessage, они правят свои файлы; затем снова `assemble`. При визуализации HTML: изменились разделы 3, 6, «Текст» или дизайн - дизайнер пересобирает `<Фича>.before-after.html`. Затем перед вызовом критика оркестратор обновляет `checks.txt` по `review.md`, «Проверки без модели», и передаёт абсолютный путь к нему; повторная проверка: `prd-critic` - пути к пакету и `critic_review.md`, `review_decisions.md`: все принятые и отклонённые замечания с причинами и меткой «сошлись / одна модель». «ВЕРНУТЬ» - Core PM через SendMessage делит нарушения «кому - что исправить», авторы правят, `assemble`, снова критик; всего до {{gate.rounds}} кругов. Лимит исчерпан - дальше, незакрытое строкой «Ворота: не закрыто» в ответе. Перед каждым новым вызовом критика обновляй `checks.txt` по `review.md`; спор об отклонённом «сошлись» - строкой PO без нового круга по этому пункту. После каждого ответа критика - проверка формата `scripts/check_verdict.mjs` (`review.md`, «Формат вердикта»).",
           "id": "full-7",
           "gen": true
         },
@@ -976,6 +1280,35 @@
           "tag": "7",
           "title": "Чистка",
           "groups": [
+            [
+              {
+                "actor": "orchestrator",
+                "via": "Bash",
+                "label": "слоп-линт",
+                "in": [
+                  "<Фича>.md"
+                ],
+                "out": [
+                  "checks.txt"
+                ],
+                "text": "Оркестратор запускает `prd_tools.js check` и перезаписывает `checks.txt`"
+              }
+            ],
+            [
+              {
+                "actor": "prd-core-pm",
+                "via": "SendMessage",
+                "label": "проход «чистка»",
+                "in": [
+                  "checks.txt"
+                ],
+                "out": [
+                  "<Фича>.md",
+                  "список «кому - что исправить»"
+                ],
+                "text": "тот же `prd-core-pm` через SendMessage, проход «чистка» (`roles/core-pm.md`) - путь к `checks.txt`; его список «кому - что исправить» - авторам через SendMessage, затем `assemble`"
+              }
+            ],
             [
               {
                 "actor": "prd-cleanup",
@@ -986,12 +1319,42 @@
                 "out": [
                   "<Фича>.md"
                 ],
-                "text": "`prd-cleanup`"
+                "text": "`prd-cleanup` - механика: лимиты и таблицы"
+              }
+            ],
+            [
+              {
+                "actor": "orchestrator",
+                "via": "Bash",
+                "label": "проверка после чистки",
+                "in": [
+                  "<Фича>.md"
+                ],
+                "out": [
+                  "checks.txt"
+                ],
+                "text": "Оркестратор снова запускает `prd_tools.js check` и перезаписывает `checks.txt`"
+              }
+            ],
+            [
+              {
+                "actor": "prd-critic",
+                "via": "Agent",
+                "label": "ворота после чистки",
+                "in": [
+                  "<Фича>.md",
+                  "critic_review.md",
+                  "checks.txt"
+                ],
+                "out": [
+                  "вердикт в ответе"
+                ],
+                "text": "ворота после чистки: `prd-critic` - абсолютные пути к PRD, прошлому `critic_review.md` и свежему `checks.txt`; после ответа - проверка формата `scripts/check_verdict.mjs` (`review.md`, «Формат вердикта»). «ВЕРНУТЬ» - Core PM через SendMessage делит нарушения «кому - что исправить», авторы правят, `assemble`, свежий `checks.txt`, снова критик, до {{gate.rounds}} кругов; лимит исчерпан - строкой «Ворота: не закрыто» в ответе"
               }
             ]
           ],
-          "note": "Оркестратор дописывает лимиты после прогона в run_log.md.",
-          "text": "Лимиты после прогона - в `run_log.md`.",
+          "note": "Язык и смысл правит писатель по слоп-линту, prd-cleanup - только механика; итоговую редакцию проверяет критик (решение PO 09.12.2026). Оркестратор дописывает лимиты после прогона в run_log.md.",
+          "text": "Лимиты после прогона - в `run_log.md`. Далее «Вопросы и допущения - только в чат» и «Отдать результат»: финальные проверки и единая запись журнала выполняются там перед ответом PO.",
           "id": "full-8",
           "gen": true
         },
@@ -1019,6 +1382,14 @@
                 "actor": "script",
                 "via": "bash",
                 "label": "assemble + check"
+              }
+            ],
+            [
+              {
+                "actor": "orchestrator",
+                "via": "порядок сдачи",
+                "label": "общий раздел «Отдать результат»",
+                "text": "Выполни общий раздел «Отдать результат»: все финальные проверки, правки и единственную запись журнала непосредственно перед ответом PO."
               }
             ],
             [
@@ -1187,8 +1558,35 @@
           "groups": [
             [
               {
+                "actor": "script",
+                "via": "bash",
+                "label": "prd_tools.js check: слоп-линт",
+                "in": [
+                  "<Фича>.md"
+                ],
+                "out": [
+                  "checks.txt"
+                ]
+              }
+            ],
+            [
+              {
+                "actor": "prd-core-pm",
+                "via": "Agent",
+                "label": "проход «чистка» по слоп-линту",
+                "in": [
+                  "checks.txt"
+                ],
+                "out": [
+                  "<Фича>.md"
+                ]
+              }
+            ],
+            [
+              {
                 "actor": "prd-cleanup",
                 "via": "Agent",
+                "label": "механика: лимиты и таблицы",
                 "in": [
                   "<Фича>.md"
                 ],
@@ -1199,6 +1597,56 @@
             ]
           ],
           "id": "comments-2",
+          "gen": false
+        },
+        {
+          "tag": "4",
+          "title": "Проверка и ворота",
+          "groups": [
+            [
+              {
+                "actor": "script",
+                "via": "bash",
+                "label": "prd_tools.js check",
+                "in": [
+                  "<Фича>.md"
+                ],
+                "out": [
+                  "checks.txt"
+                ]
+              }
+            ],
+            [
+              {
+                "actor": "prd-critic",
+                "via": "Agent",
+                "label": "ворота «PRD»",
+                "in": [
+                  "<Фича>.md",
+                  "checks.txt",
+                  "confluence_comments.md"
+                ],
+                "out": [
+                  "critic_review.md"
+                ]
+              }
+            ],
+            [
+              {
+                "actor": "prd-core-pm",
+                "via": "Agent",
+                "label": "правки по «ВЕРНУТЬ», до {{gate.rounds}} кругов",
+                "in": [
+                  "critic_review.md"
+                ],
+                "out": [
+                  "<Фича>.md"
+                ]
+              }
+            ]
+          ],
+          "note": "Любая правка PRD проходит проверку и критика, критик видит итоговую редакцию после чистки (решение PO 09.12.2026). Новый граничный случай - строка в таблице «Особые случаи».",
+          "id": "comments-check",
           "gen": false
         },
         {

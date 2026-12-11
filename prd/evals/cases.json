@@ -21,7 +21,7 @@
       "id": "numbers",
       "title": "Несколько номеров в профиле",
       "brief": "C:/Users/ueabq/OneDrive/Документы/ChatGPT/Mashina.kg/S09_12.11-25.11/Несколько-номеров-в-профиле_материалы/brief.md",
-      "reference_prd": "C:/Users/ueabq/OneDrive/Документы/ChatGPT/Mashina.kg/S09_12.11-25.11/Несколько-номеров-в-профиле.md",
+      "reference_prd": "reference/numbers.md",
       "must": [
         {
           "re": "СМС|SMS",
@@ -60,7 +60,7 @@
       "id": "multisend",
       "title": "Написать нескольким продавцам",
       "brief": "C:/Users/ueabq/OneDrive/Документы/ChatGPT/Mashina.kg/S09_12.11-25.11/Написать-нескольким-продавцам_материалы/brief.md",
-      "reference_prd": "C:/Users/ueabq/OneDrive/Документы/ChatGPT/Mashina.kg/S09_12.11-25.11/Написать-нескольким-продавцам.md",
+      "reference_prd": "reference/multisend.md",
       "must": [
         {
           "re": "перв\\S* сообщени",
@@ -113,5 +113,12 @@
         "Если дата релиза указана — это 25.11.2026, последний день спринта из brief"
       ]
     }
-  ]
+  ],
+  "gate": {
+    "id": "multisend",
+    "seeded_prd": "seeded/multisend_seeded.md",
+    "expected": "seeded/multisend_expected.json",
+    "minimum_caught": 6,
+    "total": 8
+  }
 }

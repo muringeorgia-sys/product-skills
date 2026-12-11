@@ -110,19 +110,32 @@ function dupsBetween(sec) {
   return hits;
 }
 
-// Цитата текста интерфейса (4+ слова в «») в разделах 3 и 6, если она есть в приложении «Текст».
-function quotesFromText(sec) {
-  if (!sec.T) return [];
-  const appendix = plain(sec.T.map((r) => r.line).join('\n')).toLowerCase();
-  const hits = [];
-  for (const n of [3, 6]) {
-    for (const { n: ln, line } of sec[n] || []) {
-      for (const m of plain(line).matchAll(/«([^»]+)»/g)) {
-        if (wordCount(m[1]) >= 4 && appendix.includes(m[1].toLowerCase())) hits.push(`раздел ${n} строка ${ln}: «${m[1].slice(0, 60)}» - дай номер текста из приложения`);
-      }
+// Цитирование UI-текста из приложения разрешено R6: исключаем цитату из поиска повторов.
+function withoutUiQuotes(sec) {
+  const normalize = (s) => plain(s).trim().replace(/^[«"]|[»"]$/g, '').trim().toLowerCase();
+  const texts = new Set();
+  let textColumn = -1;
+  const rows = sec.T || [];
+  const tableCells = (line) => line.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((s) => s.trim());
+  for (let i = 0; i < rows.length; i++) {
+    const { line } = rows[i];
+    if (!/^\s*\|/.test(line)) { textColumn = -1; continue; }
+    const cells = tableCells(line);
+    const next = rows[i + 1]?.line || '';
+    const separator = /^\s*\|/.test(next) ? tableCells(next) : [];
+    if (separator.length === cells.length && separator.every((s) => /^:?-{3,}:?$/.test(s))) {
+      textColumn = cells.findIndex((s) => normalize(s) === 'текст');
+      i++; // подтверждённая строка-разделитель
+      continue;
     }
+    if (textColumn >= 0 && cells[textColumn]) texts.add(normalize(cells[textColumn]));
   }
-  return hits;
+  const out = {};
+  for (const [n, rows] of Object.entries(sec)) {
+    out[n] = rows.map((r) => ({ ...r, line: r.line.replace(/«([^»]+)»|"([^"\n]+)"/g,
+      (quote, a, b) => texts.has(normalize(a || b)) ? '' : quote) }));
+  }
+  return out;
 }
 
 function readability(sec) {
@@ -132,7 +145,8 @@ function readability(sec) {
       if (/^\s*\|/.test(line)) {
         if (/^\s*\|?\s*[-:]+\s*(\|\s*[-:]+\s*)+\|?\s*$/.test(line)) continue;
         for (const c of line.split('|').slice(1, -1)) {
-          const len = plain(c).replace(/<br>/g, ' ').trim().length;
+          // Текст в обратных кавычках (события, параметры, адреса) читатель тоже читает - считаем его (09.12.2026).
+          const len = plain(c.replace(/`([^`]*)`/g, '$1')).replace(/<br>/g, ' ').trim().length;
           if (len > LIM.cell) hits.push(`раздел ${n} строка ${ln}: ячейка ${len} знаков, лимит ${LIM.cell}`);
         }
         continue;
@@ -160,11 +174,11 @@ function longCaptions(ba) {
 
 function analyze(prdText, ba) {
   const sec = prdSections(prdText);
+  const facts = withoutUiQuotes(sec);
   return {
-    html: ba ? dupsWithHtml(sec, ba) : null,
+    html: ba ? dupsWithHtml(facts, ba) : null,
     captions: ba ? longCaptions(ba) : [],
-    between: dupsBetween(sec),
-    quotes: quotesFromText(sec),
+    between: dupsBetween(facts),
     read: readability(sec),
   };
 }

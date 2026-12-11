@@ -1,0 +1,92 @@
+{
+  "at": "2026-12-06T13:26:34.700Z",
+  "providers": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code · Max",
+      "enabled": true,
+      "estimated": false,
+      "stale": false,
+      "dataAt": "2026-12-06T13:26:33.958Z",
+      "windows": [
+        {
+          "label": "Current session",
+          "usedPercent": 49,
+          "resetsAt": "2026-12-06T17:19:59.570Z",
+          "kind": "five-hour"
+        },
+        {
+          "label": "Weekly limit",
+          "usedPercent": 16,
+          "resetsAt": "2026-12-11T10:59:59.570Z",
+          "kind": "weekly"
+        },
+        {
+          "label": "Fable",
+          "usedPercent": 0,
+          "resetsAt": "2026-12-11T11:00:00.000Z",
+          "kind": "weekly"
+        }
+      ]
+    },
+    {
+      "id": "codex",
+      "name": "Codex · Enterprise",
+      "enabled": true,
+      "estimated": true,
+      "budget": "Доступно сегодня с переносом: -236,86 млн токенов (≈-66,93 $). Норма: 17,7 млн/день. Курс: 3 539 005 токенов/$",
+      "windows": [
+        {
+          "label": "Сегодня / доступно с переносом",
+          "usedPercent": 100,
+          "resetsAt": "2026-12-06T18:00:00.000Z",
+          "overdrawn": true
+        },
+        {
+          "label": "Месяц / месячная норма",
+          "usedPercent": 72.50301854058971,
+          "resetsAt": "2026-12-31T18:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "acp-codex-personal",
+      "name": "Codex Personal · Plus",
+      "enabled": true,
+      "estimated": false,
+      "windows": [
+        {
+          "label": "5 часов",
+          "usedPercent": 6,
+          "resetsAt": "2026-12-06T18:24:54.000Z",
+          "kind": "five-hour"
+        },
+        {
+          "label": "Неделя",
+          "usedPercent": 3,
+          "resetsAt": "2026-12-11T12:29:26.000Z",
+          "kind": "weekly"
+        }
+      ]
+    },
+    {
+      "id": "acp-claude-api",
+      "name": "Claude Code API",
+      "enabled": true,
+      "estimated": true,
+      "budget": "Бюджет месяца: 100 USD; сегодняшний % от того же бюджета",
+      "windows": [
+        {
+          "label": "Месяц",
+          "usedPercent": 0.14631745,
+          "resetsAt": "2026-12-31T18:00:00.000Z"
+        },
+        {
+          "label": "Сегодня / бюджет месяца",
+          "usedPercent": 0,
+          "resetsAt": "2026-12-06T18:00:00.000Z"
+        }
+      ]
+    }
+  ]
+}

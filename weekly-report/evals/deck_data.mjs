@@ -111,23 +111,32 @@ const tokens = (s) => new Set(norm(s).match(/[\p{L}\p{N}]+/gu)?.filter((w) => w.
 const jacc = (a, b) => { let k = 0; for (const x of a) if (b.has(x)) k++; return k / (a.size + b.size - k || 1); };
 const relDate = (fv) => { const f = fv.find((x) => x.startsWith("Mashina")); const m = f && f.match(/(\d{2})\/(\d{2})\/(\d{4})/); return m ? `${+m[1]}.${m[2]}` : ""; };
 
+// Для сравнения: префикс продукта («Mashina.kg - », «Mashina: ») и формат дат («09/12» = «09.12») - служебное (R15, формат дат WBR).
+const canon = (s) => norm(s).replace(/^(?:mashina|house|bazar)(?:\.kg)?\s*[-–—:]\s*/, "").replace(/\s[-–—]\s/g, " — ").replace(/\b(\d{2})[\/.-](\d{2})\b/g, "$1.$2").trim();
+
 export function checkJira(slides, epics) {
   const out = [];
   const names = epics.map((e) => ({ ...e, name: short(e.summary), tok: tokens(short(e.summary)) }));
   const exact = new Set(names.map((e) => norm(e.name)));
+  const canonSet = new Set(names.map((e) => canon(e.name)));
   const seen = new Set();
   for (const s of slides) {
     // Названия сверяем на слайдах фич и релизов: на слайдах выручки подписи категорий похожи на названия эпиков.
     const head = (s.blocks || []).map((x) => x.t).find((t) => /^(Релиз \d|Ключевые фичи|Фичи по)/.test(t));
     for (const b of head ? s.blocks : []) {
       const t = b.t.split(/\s*→|\s+·\s+/)[0].replace(/^Пример:\s*/, "").trim();
-      if (t.length < 8 || exact.has(norm(t)) || NUM.test(t) || t.includes(" + ")) continue;
+      if (t.length < 8 || exact.has(norm(t)) || canonSet.has(canon(t)) || NUM.test(t) || t.includes(" + ")) continue;
       const tk = tokens(t);
       if (tk.size < 2) continue;
       let best = null, sc = 0;
       for (const e of names) { const j = jacc(tk, e.tok); if (j > sc) { sc = j; best = e; } }
       // Блок с полным названием и припиской («→ 09.12 · +37 тыс.», «Пример: …») - совпадение.
-      if (best && norm(t).includes(norm(best.name))) continue;
+      if (best && canon(t).includes(canon(best.name))) continue;
+      // Название до двоеточия («Разметка воронка автофинансирования» при «…: от калькулятора до выдачи») - ПРОВЕРИТЬ: R15 просит не обрезать.
+      if (best && canon(best.name).startsWith(canon(t) + ":")) {
+        if (!seen.has(t)) { seen.add(t); out.push({ warn: true, text: `слайд ${s.n}: «${t.slice(0, 60)}» - обрезано, в Jira ${best.key} «${best.name.slice(0, 80)}»` }); }
+        continue;
+      }
       if (best && sc >= 0.6 && !seen.has(t)) {
         seen.add(t);
         out.push({ warn: false, text: `слайд ${s.n}: «${t.slice(0, 60)}» ≠ Jira ${best.key} «${best.name.slice(0, 60)}»` });
@@ -140,17 +149,91 @@ export function checkJira(slides, epics) {
     const [, d, mon] = title.match(/^Релиз (\d{1,2}) ([а-я]+)/);
     const date = `${+d}.${String(MONTHS.indexOf(mon) + 1).padStart(2, "0")}`;
     const checked = new Set();
+    // Списки «Перенесены в релиз 20.01.2027» на слайде релиза: фича ждёт дату ближайшего заголовка списка над ней в той же колонке.
+    const movedHeads = (s.blocks || []).filter((b) => /^Перенесен[аоы]? в релиз \d{2}\.\d{2}/.test(b.t));
+    // Своя колонка = самый правый заголовок не правее фичи; заголовки левых колонок не берём.
+    const headOf = (b) => {
+      const left = movedHeads.filter((h) => h !== b && h.y < b.y && b.x >= h.x - 20);
+      if (!left.length) return null;
+      const colX = Math.max(...left.map((h) => h.x));
+      return left.filter((h) => Math.abs(h.x - colX) <= 40).sort((a, c) => c.y - a.y)[0];
+    };
     for (const b of s.blocks || []) {
-      const e = names.find((x) => x.name.length >= 6 && (norm(b.t) === norm(x.name) || norm(b.t).startsWith(norm(x.name) + "→") || norm(b.t).startsWith(norm(x.name) + " →")));
+      const cb = canon(b.t);
+      const e = names.find((x) => x.name.length >= 6 && (cb === canon(x.name) || cb.startsWith(canon(x.name) + "→") || cb.startsWith(canon(x.name) + " →")));
       if (!e || checked.has(e.key)) continue;
       checked.add(e.key);
       const moved = b.t.match(/→\s*(\d{2})\.(\d{2})/);
-      const want = moved ? `${+moved[1]}.${moved[2]}` : date;
+      const mh = headOf(b)?.t.match(/(\d{2})\.(\d{2})/) || null;
+      const want = moved ? `${+moved[1]}.${moved[2]}` : mh ? `${+mh[1]}.${mh[2]}` : date;
       const have = relDate(e.fv);
-      if (have !== want) out.push({ warn: false, text: `слайд ${s.n}: «${e.name.slice(0, 50)}» - на слайде ${moved ? "перенос на " : "релиз "}${want}, в Jira ${e.key} ${have || "без релиза Mashina"}` });
+      if (have !== want) out.push({ warn: false, text: `слайд ${s.n}: «${e.name.slice(0, 50)}» - на слайде ${moved || mh ? "перенос на " : "релиз "}${want}, в Jira ${e.key} ${have || "без релиза Mashina"}` });
     }
   }
   return out;
+}
+
+// Даты релизов (D2, разбор WBR 09.12.2026: релиз 30.12 взяли из архивной версии без задач).
+// Версии Mashina.kg из MASH и PRODUCT через jira_cli (только чтение) или из --versions-json: [{name, archived, releaseDate}].
+export function loadVersions({ versionsJson, project = process.cwd() }) {
+  if (versionsJson) return JSON.parse(fs.readFileSync(versionsJson, "utf8"));
+  const cli = path.join(project, "03_scripts", "stable", "jira_cli", "jira.mjs");
+  if (!fs.existsSync(cli)) throw new Error("нет jira_cli: запусти из корня проекта или дай --versions-json");
+  const all = [];
+  for (const key of ["MASH", "PRODUCT"]) {
+    const out = path.join(project, "tmp", `check_deck_versions_${key}_${process.pid}_${Date.now()}.json`);
+    execFileSync(process.execPath, [cli, "rest", "GET", `/rest/api/3/project/${key}/versions`, "--out", out], { stdio: "pipe", timeout: 120000 });
+    all.push(...JSON.parse(fs.readFileSync(out, "utf8")));
+    fs.rmSync(out, { force: true });
+  }
+  return all;
+}
+
+const MON_RE = "январ|феврал|март|апрел|ма[йя]|июн|июл|август|сентябр|октябр|ноябр|декабр";
+const monNum = (w) => MON_RE.split("|").findIndex((x) => new RegExp(`^${x}`, "i").test(w)) + 1;
+// Дата версии: из названия («Mashina.kg 02/12/2026», «Релиз mashina.kg 14/10»), иначе releaseDate.
+const verDate = (v) => {
+  const r = (v.releaseDate || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const m = v.name.match(/(\d{2})\/(\d{2})(?:\/(\d{4}))?/);
+  if (m) { const y = m[3] ? +m[3] : r ? +r[1] : null; return y ? { d: +m[1], m: +m[2], y } : null; }
+  return r ? { d: +r[3], m: +r[2], y: +r[1] } : null;
+};
+// Дата без года («релиз 30.12») - ближайшая к дате отчёта (декабрь ↔ январь).
+const yearNear = (d, m, ref) => [ref.getUTCFullYear() - 1, ref.getUTCFullYear(), ref.getUTCFullYear() + 1]
+  .sort((a, b) => Math.abs(Date.UTC(a, m - 1, d) - ref) - Math.abs(Date.UTC(b, m - 1, d) - ref))[0];
+
+// «Релиз 9 декабря», «релиз 25.11», «Перенесены в релиз 20.01.2027», столбец «Дата релиза» -
+// неархивная версия Mashina.kg с этой датой. Только архивная - FAIL; нет в Jira (модельная дата) - ПРОВЕРИТЬ.
+export function checkReleaseDates(slides, versions, ref = new Date()) {
+  const vs = versions.filter((v) => /mashina/i.test(v.name)).map((v) => ({ ...v, dt: verDate(v) })).filter((v) => v.dt);
+  const archived = [], missing = [];
+  for (const s of slides) {
+    const found = [];
+    // Год явно: «20.01.2027» или «9 декабря 2027»; без года - ближайший к дате отчёта.
+    for (const m of s.t.matchAll(new RegExp(`[Рр]елиз[а-яё]*\\s+(\\d{1,2})(?:\\.(\\d{2})(?:\\.(\\d{4}))?|\\s+(${MON_RE})[а-яё]*(?:\\s+(\\d{4})(?!\\d))?)`, "g"))) {
+      const y = m[3] || m[5];
+      found.push({ d: +m[1], m: m[2] ? +m[2] : monNum(m[4]), y: y ? +y : null, raw: m[0].replace(/^[Рр]елиз[а-яё]*?(?=релиз)/, "") });
+    }
+    // Столбец «Дата релиза»: только даты под заголовком в той же колонке (±40 px), соседние колонки не трогаем.
+    for (const h of (s.blocks || []).filter((b) => /^Дата релиза$/i.test(b.t.trim()))) {
+      for (const b of s.blocks) {
+        if (b.y <= h.y || Math.abs(b.x - h.x) > 40) continue;
+        const m = b.t.trim().match(/^(\d{1,2})\.(\d{2})(?:\.(\d{4}))?$/);
+        if (m) found.push({ d: +m[1], m: +m[2], y: m[3] ? +m[3] : null, raw: `Дата релиза ${m[0]}` });
+      }
+    }
+    const seen = new Set();
+    for (const f of found) {
+      const y = f.y || yearNear(f.d, f.m, ref);
+      const k = `${f.d}.${f.m}.${y}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      const hit = vs.filter((v) => v.dt.d === f.d && v.dt.m === f.m && v.dt.y === y);
+      if (hit.some((v) => !v.archived)) continue;
+      (hit.length ? archived : missing).push(`слайд ${s.n}: «${f.raw}»${hit.length ? ` = архивная «${hit[0].name}»` : ""}`);
+    }
+  }
+  return { archived, missing };
 }
 
 export const readTree = () => JSON.parse(fs.readFileSync(path.join(HERE, "sums.json"), "utf8")).tree;

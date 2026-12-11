@@ -135,6 +135,31 @@ function side(kind, im, st, name, plat, o = {}) {
   return `<div class="col col--${kind}"><div class="tag tag--${kind}">${label}</div>${body}</div>`;
 }
 
+// «Образцы»: снимки бенчмарка под парой кадров (решение PO от 08.12.2026). Описываются только в JSON (samples),
+// иначе пропадают при пересборке. platform: desktop | mobile - показывать только в этом виде; без него - в обоих.
+let sampleCount = 0;
+function samplesHtml(list, where) {
+  if (list == null) return '';
+  if (!Array.isArray(list)) { errors.push(`${where}: samples - нужен список`); return ''; }
+  const groups = new Map();
+  list.forEach((x, i) => {
+    const at = `${where}.samples[${i}]`;
+    if (!x || !x.img || !x.from || !x.text) { errors.push(`${at}: нужны img, from и text`); return; }
+    const plat = x.platform || '';
+    if (plat && !PLAT[plat]) { errors.push(`${at}: platform «${plat}» - нужен desktop | mobile`); return; }
+    const im = img(x.img, at);
+    if (!im) return;
+    sampleCount += 1;
+    if (!groups.has(plat)) groups.set(plat, []);
+    groups.get(plat).push({ ...x, url: im.url });
+  });
+  return [...groups].map(([plat, items]) => {
+    const dates = [...new Set(items.map((x) => x.captured).filter(Boolean))].join(', ');
+    const figs = items.map((x) => `<figure class="smp__f smp__f--${plat || 'all'}"><div class="shot"><img src="${x.url}" alt="образец: ${esc(x.from)}" data-zoom></div><figcaption><b>образец: ${esc(x.from)}</b> - ${rich(x.text)}</figcaption></figure>`).join('');
+    return `<div class="smp${plat ? ` view--${plat}` : ''}"><p class="smp__h">Образец приёма у конкурентов (${dates ? `снято ${esc(dates)}, ` : ''}цвет сайта-образца, не наш дизайн)</p><div class="smp__r">${figs}</div></div>`;
+  }).join('');
+}
+
 const ids = new Set();
 const uid = (id, where) => { if (ids.has(id)) errors.push(`${where}: id «${id}» повторяется`); ids.add(id); return id; };
 const anchors = new Map(); // id экрана или состояния -> { sec, state }
@@ -222,6 +247,7 @@ const screenHtml = screens.map((s, i) => {
     <p class="smeta"><span class="st st--${esc(st)}">${esc(STATUS[st] || st)}</span>${meta ? `<span>${meta}</span>` : ''}</p>
     ${t.note ? `<p class="note">${rich(t.note)}</p>` : ''}
     ${views}
+    ${samplesHtml(t.samples ?? s.samples, sid)}
     ${chg ? `<ol class="chg${fr.some(Boolean) ? ' chg--fr' : ''}">${chg}</ol>` : ''}
   </div>`;
   }).join('');
@@ -390,6 +416,9 @@ body.nomarks .mk{display:none}
 .view--mobile .pair{grid-template-columns:repeat(2,minmax(0,440px));justify-content:center;gap:56px}
 .view--mobile .col{align-items:center}.view--mobile .tag{align-self:center}
 .empty{display:flex;align-items:center;justify-content:center;min-height:220px;border:1px dashed #b8b8c0;border-radius:12px;color:#666;background:#fafafa;font-weight:500}
+.smp{margin:14px 0 0 46px;max-width:1000px}.smp__h{font-size:12px;color:#555;margin:0 0 6px}.smp__r{display:flex;gap:16px;flex-wrap:wrap}
+.smp__f{margin:0;flex:1 1 440px;max-width:490px;border:1px solid #d0d0d0;border-radius:8px;overflow:hidden;background:#fff}.smp__f--mobile{flex:0 1 300px;max-width:300px}
+.smp__f figcaption{font-size:12px;padding:6px 10px;color:#333;border-top:1px solid #e4e4e4}
 .chg{list-style:none;margin:18px 0 0;padding:0;columns:2 520px;column-gap:32px}
 .chg li{font-size:14px;padding:5px 8px;margin:0 -8px;border-radius:8px;break-inside:avoid;cursor:pointer}
 .chg__h{display:flex;gap:8px;align-items:flex-start}
@@ -447,7 +476,7 @@ body.pboth[data-plat="desktop"] .psec--mobile,body.pboth[data-plat="mobile"] .ps
 .hs{position:absolute;border:0;background:transparent;cursor:pointer;border-radius:8px;padding:0}
 .hs:hover{background:rgba(15,103,255,.10);outline:2px solid rgba(15,103,255,.45)}
 .hs:focus-visible,.zones .hs,.flash .hs,.hs.lit{background:rgba(15,103,255,.18);outline:2px solid rgba(15,103,255,.75)}
-@media (max-width:900px){.pair{grid-template-columns:1fr}.pts,.states,.smeta,.note{margin-left:0}}
+@media (max-width:900px){.pair{grid-template-columns:1fr}.pts,.states,.smeta,.note,.smp{margin-left:0}}
 @media print{.bar{display:none}.scroll{max-height:none;overflow:visible}.state{display:block}}`;
 
 const js = `
@@ -568,6 +597,9 @@ ${protoData ? `<script>window.__PROTO=${JSON.stringify(protoData).replace(/</g, 
 `;
 
 if (errors.length) { console.log('Не собрано:\n- ' + errors.join('\n- ')); process.exit(1); }
+// Образцы, вставленные в прежний HTML мимо JSON, при пересборке пропадут - предупреждаем.
+const oldSamples = fs.existsSync(out) ? (fs.readFileSync(out, 'utf8').match(/<figure class="smp__f[ "]/g) || []).length : 0;
 fs.writeFileSync(out, html);
 console.log(`${out}: ${Math.round(fs.statSync(out).size / 1024)} КБ, экранов ${screens.length}, состояний ${count.states}, строк сводки ${summary.length}, картинок ${cache.size}, пометок на кадрах ${count.have} из ${count.need}, без пометки ${count.need - count.have}${protoVariants.map((v) => `, прототип ${v.plat} ${v.screens.length} экр.`).join('')}`);
 if (warns.length) console.log('Без пометки на кадре:\n- ' + warns.join('\n- '));
+if (oldSamples || sampleCount) console.log(`Образцов: ${sampleCount}${oldSamples > sampleCount ? `. ВНИМАНИЕ: в прежнем HTML было ${oldSamples} - внеси недостающие в samples (before-after-schema.md) и пересобери` : ''}`);

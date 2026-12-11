@@ -1,0 +1,111 @@
+import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const config = JSON.parse(readFileSync(new URL('../config.json', import.meta.url), 'utf8'));
+
+export function readUsage() {
+  // bb is a .cmd entrypoint on Windows. The command is fixed: no user input in shell.
+  const args = ['plugin', 'rpc', 'call', 'usage-4', 'getUsage', '--json'];
+  const raw = process.platform === 'win32'
+    ? execFileSync(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', 'bb ' + args.join(' ')], { encoding: 'utf8', timeout: 30000, windowsHide: true })
+    : execFileSync('bb', args, { encoding: 'utf8', timeout: 30000 });
+  return JSON.parse(raw.replace(/^\uFEFF/, ''));
+}
+
+function assess(step, usage, now) {
+  const p = usage?.providers?.find(p => p.id === step.provider);
+  const rules = config.pools[step.provider];
+  const limits = rules?.profiles ? rules.profiles[step.profile || 'worker'] : rules;
+  const failures = [], resets = [], blockedResets = [], passed = [];
+  if (!p || p.enabled !== true) return { failures: ['провайдер отсутствует или выключен'], resets };
+  if (!limits) return { failures: ['порог/профиль не настроен'], resets };
+  if (p.stale === true) return { failures: ['данные Usage 4 устарели'], resets };
+  const windows = Array.isArray(p.windows) ? p.windows : [];
+  function check(name, match, threshold, inclusive = false, notOverdrawn = false) {
+    const w = windows.find(match);
+    const reset = Date.parse(w?.resetsAt);
+    if (Number.isFinite(reset) && reset > now) resets.push(new Date(reset).toISOString());
+    function fail(message) {
+      failures.push(message);
+      if (Number.isFinite(reset) && reset > now) blockedResets.push(new Date(reset).toISOString());
+    }
+    if (!w || typeof w.usedPercent !== 'number' || !Number.isFinite(w.usedPercent) || w.usedPercent < 0) {
+      fail(`${name}: нет окна с корректным процентом`); return;
+    }
+    if (notOverdrawn && typeof w.overdrawn !== 'boolean') {
+      fail(`${name}: нет признака overdrawn`); return;
+    }
+    if (notOverdrawn && w.overdrawn) { fail(`${name}: overdrawn`); return; }
+    if (!Number.isFinite(threshold)) { fail(`${name}: нет корректного resetsAt для темпа недели`); return; }
+    if (inclusive ? w.usedPercent > threshold : w.usedPercent >= threshold) {
+      fail(`${name}: ${w.usedPercent}% ${inclusive ? '>' : '≥'} ${threshold.toFixed(2)}%`);
+    } else passed.push(`${name}: ${w.usedPercent}% ${inclusive ? '≤' : '<'} ${threshold.toFixed(2)}%`);
+  }
+  if ('fiveHourLt' in limits) check('5 ч', w => w.kind === 'five-hour', limits.fiveHourLt);
+  const weeklyMatch = w => w.kind === 'weekly' && !/fable/i.test(w.label || '');
+  if ('weeklyLt' in limits) check('неделя', weeklyMatch, limits.weeklyLt);
+  if ('weeklyPaceOffset' in limits) {
+    const reset = Date.parse(windows.find(weeklyMatch)?.resetsAt);
+    const hoursLeft = (reset - now) / 3600000;
+    const pace = Number.isFinite(reset) && hoursLeft > 0 && hoursLeft <= 168
+      ? (168 - hoursLeft) / 168 * 100 : NaN;
+    check('неделя / темп', weeklyMatch, Math.min(pace + limits.weeklyPaceOffset, limits.weeklyMax), true);
+  }
+  if ('monthLt' in limits) check('месяц', w => w.label === 'Месяц', limits.monthLt);
+  if ('dayLt' in limits) check('сегодня', w => w.label?.startsWith('Сегодня /'), limits.dayLt, false, limits.requireNotOverdrawn === true);
+  return { failures, resets, blockedResets, passed };
+}
+
+export function pick(role, usage, { skip = [], now = Date.now() } = {}) {
+  const chain = config.chains[role];
+  if (!Array.isArray(chain)) throw new Error(`Неизвестная роль: ${role}`);
+  const reasons = [], resets = [];
+  for (const step of chain) {
+    const pool = step.provider;
+    if (skip.includes(pool)) { reasons.push(`${pool}: пропущен через --skip`); continue; }
+    const state = assess(step, usage, now);
+    resets.push(...(state.blockedResets || []));
+    if (!state.failures.length) {
+      const result = { role, provider: step.provider, model: step.model, reasoning: step.reasoning,
+        pool, reason: [...reasons, `${pool}: ${state.passed.join('; ')}`].join(' | ') };
+      for (const key of ['profile', 'maxUsdPerTicket', 'note']) if (step[key] !== undefined) result[key] = step[key];
+      if (state.resets.length) result.resetsAt = state.resets.sort()[0];
+      return result;
+    }
+    reasons.push(`${pool}: ${state.failures.join('; ')}`);
+  }
+  return { role, waiting: true, nextReset: resets.sort()[0] ?? null, reasons };
+}
+
+function main() {
+  const args = process.argv.slice(2);
+  const role = args.shift();
+  let json = false, skip = [], usageFile, now = Date.now();
+  while (args.length) {
+    const flag = args.shift();
+    if (flag === '--json') json = true;
+    else if (flag === '--skip' || flag === '--usage-file' || flag === '--now') {
+      const value = args.shift();
+      if (!value || value.startsWith('--')) throw new Error(`Нет значения ${flag}`);
+      if (flag === '--skip') skip = value.split(',').filter(Boolean);
+      else if (flag === '--now') {
+        now = /^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? Date.parse(value) : NaN;
+        if (!Number.isFinite(now)) throw new Error('Некорректное --now: нужен ISO timestamp с часовым поясом');
+      } else usageFile = value;
+    } else throw new Error(`Неизвестный аргумент: ${flag}`);
+  }
+  if (!role || !config.chains[role]) throw new Error('Укажите известную роль: node pick.mjs <роль> [--json] [--skip provider,...] [--usage-file json] [--now ISO]');
+  let usage;
+  try { usage = usageFile ? JSON.parse(readFileSync(usageFile, 'utf8').replace(/^\uFEFF/, '')) : readUsage(); }
+  catch (error) {
+    const result = { role, waiting: true, nextReset: null, reasons: [`Usage 4 недоступен: ${error.message}`] };
+    console.log(JSON.stringify(result)); process.exitCode = 2; return;
+  }
+  const result = pick(role, usage, { skip, now });
+  console.log(json || result.waiting ? JSON.stringify(result) : `${result.provider} ${result.model} ${result.reasoning} — ${result.reason}`);
+  if (result.waiting) process.exitCode = 2;
+}
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  try { main(); } catch (error) { console.error(error.message); process.exitCode = 1; }
+}

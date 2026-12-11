@@ -13,7 +13,7 @@ Redash и Figma открывай сразу в браузере Comet через
 3. Данные бери через `fetch` к REST API из вкладки нужного домена (сессия уже есть), а не кликами:
    - **Jira** - не через Comet, а `jira_cli` (выше); эпики по `mashina-scrum-master/references/jira-map.md`, «Создание эпика». Старая `jira.mashina.kg` - только чтение истории.
    - Confluence `confluence.mdigital.kg` - скриптом (выше). Запасной путь в браузере - Server REST, на запись заголовок `X-Atlassian-Token: no-check`.
-   - Redash `http://92.204.189.31:8082` - `/api/queries/<id>`, `/api/query_results`.
+   - Redash `https://redash.mashina.kg` - `/api/queries/<id>`, `/api/query_results`.
    - Figma - открой ссылку на макет, смотри скриншотом и `get_page_text`.
 4. Ограничения `javascript_tool`: таймаут 45 с - не больше 3-4 запросов на запись за вызов; вывод режется ~1000 символов - большой результат выводи в `<pre>` на странице и читай `get_page_text`. После таймаута сначала проверь состояние на сервере, потом повторяй - иначе дубли.
 

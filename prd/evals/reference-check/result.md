@@ -1,11 +1,11 @@
-# Эталонный прогон PRD — 2026-11-17 09:00
+# Эталонный прогон PRD — 2026-12-06 14:20
 Режим: проверка принятых PRD
 
 ## Автопроверки — ошибок: 0
 
 | Кейс | Проверка | Итог | Детали |
 |---|---|---|---|
-| numbers | prd_tools check | ok | разделы 1-4: 598 слов, лимит 600; критериев приёмки: 8, лимит 8; OK |
+| numbers | prd_tools check | ok | - подпись HTML длиннее 8 слов: form пункт 3: 12 слов, лимит 8; - подпись HTML длиннее 8 слов: form пункт 4: 10 слов, лимит 8; OK |
 | numbers | есть: Подтверждение номера кодом по СМС | ok | /СМС/SMS/ |
 | numbers | есть: Основной номер | ok | /основн/ |
 | numbers | есть: Смена основного номера снимает привилегии МБонуса | ok | /МБонус/ |
@@ -13,12 +13,12 @@
 | numbers | нет: Mermaid запрещён | ok |  |
 | numbers | нет: PRD без описания реализации | ok |  |
 | numbers | нет: Решение «один номер» заменено: можно несколько | ok |  |
-| multisend | prd_tools check | ok | разделы 1-4: 482 слов, лимит 600; критериев приёмки: 8, лимит 8; OK |
+| multisend | prd_tools check | ok | - подпись HTML длиннее 8 слов: chat пункт 2: 15 слов, лимит 8; - подпись HTML длиннее 8 слов: chat пункт 3: 17 слов, лимит 8; OK |
 | multisend | есть: Предложение только после первого сообщения | ok | /перв\S* сообщени/ |
 | multisend | есть: Сначала просмотренные покупателем объявления | ok | /просмотр/смотрел/ |
 | multisend | нет: Mermaid запрещён | ok |  |
 | multisend | нет: PRD без описания реализации | ok |  |
-| services | prd_tools check | ok | разделы 1-4: 467 слов, лимит 600; критериев приёмки: 8, лимит 8; OK |
+| services | prd_tools check | ok | - подпись HTML длиннее 8 слов: admin пункт 2: 17 слов, лимит 8; - подпись HTML длиннее 8 слов: admin пункт 3: 12 слов, лимит 8; OK |
 | services | есть: Кнопка «Все сервисы» | ok | /Все сервисы/ |
 | services | есть: Состав, порядок и лейблы — из админки | ok | /админк/ |
 | services | есть: Лейблы на иконках | ok | /лейбл/ |
@@ -57,6 +57,6 @@
 | services | Если дата релиза указана — это 25.11.2026, последний день спринта из brief |  |  |
 
 PRD:
-- numbers: C:/Users/ueabq/OneDrive/Документы/ChatGPT/Mashina.kg/S09_12.11-25.11/Несколько-номеров-в-профиле.md
-- multisend: C:/Users/ueabq/OneDrive/Документы/ChatGPT/Mashina.kg/S09_12.11-25.11/Написать-нескольким-продавцам.md
-- services: C:/Users/ueabq/OneDrive/Документы/ChatGPT/Mashina.kg/S09_12.11-25.11/Сервисы-на-главной.md
+- numbers: C:\Users\ueabq\.claude\skills\prd\evals\reference\numbers.md
+- multisend: C:\Users\ueabq\.claude\skills\prd\evals\reference\multisend.md
+- services: C:\Users\ueabq\OneDrive\Документы\ChatGPT\Mashina.kg\S09_12.11-25.11\Сервисы-на-главной.md

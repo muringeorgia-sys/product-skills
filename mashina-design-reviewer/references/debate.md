@@ -14,6 +14,7 @@
 | `prd.md` | Локальный PRD — копия. Confluence — из корня `python -I 03_scripts/stable/confluence_mcp_direct.py confluence_get_page args.json out.json` (`page_id`, временные файлы в `tmp/design-review/`; имена инструментов — `--list`), тело в markdown. Версию и дату — в `brief.md` |
 | `frames.md` | Figma: `create_session` → `get_metadata` страницы → таблица кадров (id, имя, web/mobile/окно, ссылка `https://www.figma.com/design/<fileKey>/<имя>?node-id=<id через ->`) → тексты всех кадров `use_figma` скриптом, который только читает `characters` (перед первым вызовом — руководство `figma-use`: скилл или `ReadMcpResourceTool` `skill://figma/figma-use/SKILL.md`). Открытые комментарии — `get_comments` |
 | `png/` | `get_screenshot` (`maxDimension` 1600 для web, 1200 для mobile) → сразу скачать из корня: `node 03_scripts/stable/figma_upload/download.mjs "<image_url>" <пакет>/png/<id>_<имя>.png` (curl запрещён; скрипт пускает только www.figma.com/api/mcp/asset). Ссылка живёт недолго. Длинный кадр (высота > 2 ширин) снимай ещё и по секциям — дочерним узлам первого уровня из `get_metadata`, иначе текст нечитаем. Все кадры, если их ≤ 40; больше — главные экраны, оплата, ошибки, окна, по одному кадру каждого состояния. HTML-прототип — `node C:/Users/ueabq/.claude/skills/mashina-designer/scripts/shoot.cjs <файл> png` и ещё раз с `--width 360 --height 800` |
+| `detect.json`,<br>`detect_web.json`,<br>`detect_mobile.json` | Только HTML-прототип: детектор Impeccable по `references/impeccable.md`, раздел «Детектор» |
 | `brief.md` | Фича, ссылки на макет и PRD, версия PRD, **тип экрана** (интерфейс или лендинг — из PRD; неясно — спроси PO), сегмент и работа, кто автор макета, решения PO по фиче из `_ВИКИ/Решения-PO.md` (grep по фиче), прошлые ревью |
 
 Секреты в пакет не кладёшь. Пакет без данных Redash и выручки не нужен — их туда не добавляй.
@@ -22,7 +23,7 @@
 1. Промпт — `templates/codex-prompt.md`, подставь пути. Сохрани в `tmp/design-review/<Фича>_r1.txt`.
 2. Запуск **в фоне** из корня (решение PO Р7, 30.11.2026):
    ```bash
-   node 03_scripts/stable/codex_review/codex.mjs start --write --prompt-file "tmp/design-review/<Фича>_r1.txt"   # → id
+   node 03_scripts/stable/codex_review/codex.mjs start --write --effort xhigh --prompt-file "tmp/design-review/<Фича>_r1.txt"   # → id
    ```
 3. Пока Codex работает — свой разбор: сверка макета с PRD и DS v.5, заготовка позиций для спора. Потом `node 03_scripts/stable/codex_review/codex.mjs wait <id> --timeout-min 20`. Код 2 — Codex недоступен.
 4. Проверь: файл ревью создан, замечания с номерами R1…, ничего, кроме него, не менялось.

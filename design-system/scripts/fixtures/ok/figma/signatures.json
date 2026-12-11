@@ -1,0 +1,38 @@
+{
+ "tool": "ds-test:signature",
+ "date": "2026-12-10",
+ "fileKey": "EXAMPLE000",
+ "sets": {
+  "button": {
+   "figmaId": "1:10",
+   "name": "Button",
+   "variantCount": 4,
+   "hash": "x1"
+  },
+  "button-content": {
+   "figmaId": "1:11",
+   "name": "Button Content",
+   "variantCount": 2,
+   "hash": "x2"
+  },
+  "icon-button": {
+   "figmaId": "1:12",
+   "name": "Icon Button",
+   "variantCount": 2,
+   "hash": "x3"
+  },
+  "badge": {
+   "figmaId": "1:13",
+   "name": "Badge",
+   "variantCount": 3,
+   "hash": "x4"
+  },
+  "old-button": {
+   "figmaId": "1:14",
+   "name": "Old Button",
+   "variantCount": 1,
+   "hash": "x5"
+  }
+ },
+ "errors": []
+}

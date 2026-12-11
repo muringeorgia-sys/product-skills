@@ -28,7 +28,7 @@ node ~/.claude/skills/release-check/scripts/criteria.mjs <PRD.md> [...] > <па�
 |---|---|
 | сайт | Сначала без входа: публичная страница, HTML и данные страницы (fetch или bb-browser). Вход нужен — сессия PO в bb-browser, только чтение. Много проверок — агент `prd-site-researcher` (Sonnet) |
 | приложение | Эмулятор Android по `site-mobile-researcher`; нет сборки — «не проверено» |
-| аналитика | Redash или DebugView GA4, если событие уже должно идти; иначе — QA |
+| аналитика | Redash или DebugView GA4, если событие уже должно идти; установки и атрибуция приложения — Adjust (`mashina-analyst/scripts/adjust_report.ps1`, запас — suite.adjust.com); иначе — QA |
 | админка, QA | Не проверять самому: строка в список вопросов QA |
 | позже | Дата проверки в отчёт |
 

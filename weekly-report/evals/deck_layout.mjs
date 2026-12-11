@@ -93,7 +93,29 @@ function slideReport(i) {
     if (!byEl.has(A.own)) byEl.set(A.own, { t: (A.own.textContent || "").replace(/\s+/g, " ").trim(), x: A.x, y: A.y + A.h / 2 });
   }
   const blocks = [...byEl.values()].filter((v) => v.t);
-  return { issues: out, blocks };
+  // Чистый вид (PO 09.12): текст не мельче 18 px, подписи графика (SVG) не мельче 16 px; номер страницы и навигация не в счёт.
+  const small = [];
+  for (const A of items) {
+    if (A.own.closest(".pgn, .bnav, nav")) continue;
+    let px = parseFloat(getComputedStyle(A.own).fontSize) || 16;
+    if (A.svg) { const m = A.own.getScreenCTM && A.own.getScreenCTM(); if (m) px *= Math.hypot(m.a, m.b); }
+    if (px < (A.svg ? 16 : 18) - 0.5) small.push(`${Math.round(px)} px «${short(A.t)}»`);
+  }
+  // Заголовок слайда (первый h1/h2): число строк на экране (PO 08–09.12: коротко, в одну строку).
+  const h = slide.querySelector("h1, h2");
+  let title = null;
+  if (h && vis(h)) {
+    const rg = document.createRange(); rg.selectNodeContents(h);
+    const lines = new Set([...rg.getClientRects()].filter((q) => q.width > 1).map((q) => Math.round(q.top / 4))).size;
+    title = { t: h.textContent.replace(/\s+/g, " ").trim(), lines };
+  }
+  // Разметка «плитка = последняя точка графика» (договор T01): data-tile / data-last + data-value.
+  const marks = [...slide.querySelectorAll("[data-tile], [data-last]")].map((e) => ({
+    kind: e.hasAttribute("data-tile") ? "tile" : "last",
+    id: e.getAttribute("data-tile") ?? e.getAttribute("data-last"),
+    value: e.getAttribute("data-value"),
+  }));
+  return { issues: out, blocks, small: [...new Set(small)], title, marks };
 }
 
 export async function htmlLayout(file) {

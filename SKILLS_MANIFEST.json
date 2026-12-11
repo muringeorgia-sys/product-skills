@@ -77,6 +77,14 @@
     },
     {
       "kind": "skill",
+      "name": "design-system",
+      "source": "~/.claude/skills/design-system",
+      "destination": "design-system",
+      "files": 61,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
       "name": "feature-launch-planning",
       "source": "~/.claude/skills/feature-launch-planning",
       "destination": "feature-launch-planning",
@@ -128,7 +136,7 @@
       "name": "mashina-analyst",
       "source": "~/.claude/skills/mashina-analyst",
       "destination": "mashina-analyst",
-      "files": 17,
+      "files": 18,
       "embeddedAgentFiles": 0
     },
     {
@@ -136,7 +144,7 @@
       "name": "mashina-design-reviewer",
       "source": "~/.claude/skills/mashina-design-reviewer",
       "destination": "mashina-design-reviewer",
-      "files": 9,
+      "files": 11,
       "embeddedAgentFiles": 0
     },
     {
@@ -144,7 +152,7 @@
       "name": "mashina-designer",
       "source": "~/.claude/skills/mashina-designer",
       "destination": "mashina-designer",
-      "files": 73,
+      "files": 76,
       "embeddedAgentFiles": 0
     },
     {
@@ -160,7 +168,7 @@
       "name": "mashina-mode",
       "source": "~/.claude/skills/mashina-mode",
       "destination": "mashina-mode",
-      "files": 1,
+      "files": 2,
       "embeddedAgentFiles": 0
     },
     {
@@ -176,7 +184,7 @@
       "name": "mashina-scrum-master",
       "source": "~/.claude/skills/mashina-scrum-master",
       "destination": "mashina-scrum-master",
-      "files": 8,
+      "files": 9,
       "embeddedAgentFiles": 0
     },
     {
@@ -184,7 +192,7 @@
       "name": "mashina-standards",
       "source": "~/.claude/skills/mashina-standards",
       "destination": "mashina-standards",
-      "files": 2,
+      "files": 3,
       "embeddedAgentFiles": 0
     },
     {
@@ -200,7 +208,7 @@
       "name": "orchestrator",
       "source": "~/.claude/skills/orchestrator",
       "destination": "orchestrator",
-      "files": 5,
+      "files": 42,
       "embeddedAgentFiles": 0
     },
     {
@@ -208,7 +216,7 @@
       "name": "prd",
       "source": "~/.claude/skills/prd",
       "destination": "prd",
-      "files": 34,
+      "files": 187,
       "embeddedAgentFiles": 0
     },
     {
@@ -232,7 +240,7 @@
       "name": "reflect",
       "source": "~/.claude/skills/reflect",
       "destination": "reflect",
-      "files": 2,
+      "files": 3,
       "embeddedAgentFiles": 0
     },
     {
@@ -256,7 +264,7 @@
       "name": "site-mobile-researcher",
       "source": "~/.claude/skills/site-mobile-researcher",
       "destination": "site-mobile-researcher",
-      "files": 10,
+      "files": 11,
       "embeddedAgentFiles": 0
     },
     {
@@ -264,15 +272,7 @@
       "name": "subthreads",
       "source": "~/.claude/skills/subthreads",
       "destination": "subthreads",
-      "files": 2,
-      "embeddedAgentFiles": 0
-    },
-    {
-      "kind": "skill",
-      "name": "artifact-emulator",
-      "source": "~/.claude/skills/synced/b9778a78-5d07-4f62-bd40-0b9049f29240_7a196b21-4f1f-4983-b4e5-3600c7969c08/artifact-emulator",
-      "destination": "artifact-emulator",
-      "files": 9,
+      "files": 6,
       "embeddedAgentFiles": 0
     },
     {
@@ -384,7 +384,7 @@
       "name": "ux-test",
       "source": "~/.claude/skills/ux-test",
       "destination": "ux-test",
-      "files": 4,
+      "files": 5,
       "embeddedAgentFiles": 0
     },
     {
@@ -392,7 +392,7 @@
       "name": "weekly-report",
       "source": "~/.claude/skills/weekly-report",
       "destination": "weekly-report",
-      "files": 28,
+      "files": 31,
       "embeddedAgentFiles": 0
     },
     {
@@ -408,7 +408,7 @@
       "name": "claude",
       "source": "~/.claude/agents",
       "destination": "agents/global/claude",
-      "files": 12,
+      "files": 17,
       "embeddedAgentFiles": 0
     },
     {
@@ -452,6 +452,14 @@
       "embeddedAgentFiles": 1
     },
     {
+      "kind": "agents",
+      "name": "codex",
+      "source": "~/.codex/agents",
+      "destination": "agents/global/codex",
+      "files": 12,
+      "embeddedAgentFiles": 0
+    },
+    {
       "kind": "skill",
       "name": "caveman",
       "source": "~/.agents/skills/caveman",
@@ -485,9 +493,89 @@
     },
     {
       "kind": "skill",
+      "name": "animate",
+      "source": "Mashina.kg/.claude/skills/animate",
+      "destination": "projects/mashina-kg/skills/animate",
+      "files": 2,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "animate-expo",
+      "source": "Mashina.kg/.claude/skills/animate-expo",
+      "destination": "projects/mashina-kg/skills/animate-expo",
+      "files": 2,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "animation-performance",
+      "source": "Mashina.kg/.claude/skills/animation-performance",
+      "destination": "projects/mashina-kg/skills/animation-performance",
+      "files": 1,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "animation-vocabulary",
+      "source": "Mashina.kg/.claude/skills/animation-vocabulary",
+      "destination": "projects/mashina-kg/skills/animation-vocabulary",
+      "files": 1,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "apple-design",
+      "source": "Mashina.kg/.claude/skills/apple-design",
+      "destination": "projects/mashina-kg/skills/apple-design",
+      "files": 1,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "ask-emil",
+      "source": "Mashina.kg/.claude/skills/ask-emil",
+      "destination": "projects/mashina-kg/skills/ask-emil",
+      "files": 1,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "ask-sonner",
+      "source": "Mashina.kg/.claude/skills/ask-sonner",
+      "destination": "projects/mashina-kg/skills/ask-sonner",
+      "files": 2,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "break-ui",
+      "source": "Mashina.kg/.claude/skills/break-ui",
+      "destination": "projects/mashina-kg/skills/break-ui",
+      "files": 2,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "choreograph",
+      "source": "Mashina.kg/.claude/skills/choreograph",
+      "destination": "projects/mashina-kg/skills/choreograph",
+      "files": 2,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
       "name": "convert-documents-to-markdown",
       "source": "Mashina.kg/.claude/skills/convert-documents-to-markdown",
       "destination": "projects/mashina-kg/skills/convert-documents-to-markdown",
+      "files": 1,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "emil-design-eng",
+      "source": "Mashina.kg/.claude/skills/emil-design-eng",
+      "destination": "projects/mashina-kg/skills/emil-design-eng",
       "files": 1,
       "embeddedAgentFiles": 0
     },
@@ -501,10 +589,74 @@
     },
     {
       "kind": "skill",
+      "name": "find-animation-opportunities",
+      "source": "Mashina.kg/.claude/skills/find-animation-opportunities",
+      "destination": "projects/mashina-kg/skills/find-animation-opportunities",
+      "files": 1,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "fix-layout-shift",
+      "source": "Mashina.kg/.claude/skills/fix-layout-shift",
+      "destination": "projects/mashina-kg/skills/fix-layout-shift",
+      "files": 2,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "gestures",
+      "source": "Mashina.kg/.claude/skills/gestures",
+      "destination": "projects/mashina-kg/skills/gestures",
+      "files": 1,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "impeccable",
+      "source": "Mashina.kg/.claude/skills/impeccable",
+      "destination": "projects/mashina-kg/skills/impeccable",
+      "files": 63,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "improve-animations",
+      "source": "Mashina.kg/.claude/skills/improve-animations",
+      "destination": "projects/mashina-kg/skills/improve-animations",
+      "files": 3,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "interrupt-ui",
+      "source": "Mashina.kg/.claude/skills/interrupt-ui",
+      "destination": "projects/mashina-kg/skills/interrupt-ui",
+      "files": 1,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "learn-taste",
+      "source": "Mashina.kg/.claude/skills/learn-taste",
+      "destination": "projects/mashina-kg/skills/learn-taste",
+      "files": 1,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
       "name": "mashina-dwh",
       "source": "Mashina.kg/.claude/skills/mashina-dwh",
       "destination": "projects/mashina-kg/skills/mashina-dwh",
       "files": 4,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "mobile-native",
+      "source": "Mashina.kg/.claude/skills/mobile-native",
+      "destination": "projects/mashina-kg/skills/mobile-native",
+      "files": 1,
       "embeddedAgentFiles": 0
     },
     {
@@ -573,10 +725,42 @@
     },
     {
       "kind": "skill",
+      "name": "pick-ui-library",
+      "source": "Mashina.kg/.claude/skills/pick-ui-library",
+      "destination": "projects/mashina-kg/skills/pick-ui-library",
+      "files": 1,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "playwright-cli",
+      "source": "Mashina.kg/.claude/skills/playwright-cli",
+      "destination": "projects/mashina-kg/skills/playwright-cli",
+      "files": 11,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
       "name": "product-film",
       "source": "Mashina.kg/.claude/skills/product-film",
       "destination": "projects/mashina-kg/skills/product-film",
       "files": 46,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "prototype",
+      "source": "Mashina.kg/.claude/skills/prototype",
+      "destination": "projects/mashina-kg/skills/prototype",
+      "files": 2,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "remove-animations",
+      "source": "Mashina.kg/.claude/skills/remove-animations",
+      "destination": "projects/mashina-kg/skills/remove-animations",
+      "files": 1,
       "embeddedAgentFiles": 0
     },
     {
@@ -586,6 +770,30 @@
       "destination": "projects/mashina-kg/skills/requirements-to-design",
       "files": 4,
       "embeddedAgentFiles": 1
+    },
+    {
+      "kind": "skill",
+      "name": "review-animations",
+      "source": "Mashina.kg/.claude/skills/review-animations",
+      "destination": "projects/mashina-kg/skills/review-animations",
+      "files": 2,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "screen-catalog",
+      "source": "Mashina.kg/.claude/skills/screen-catalog",
+      "destination": "projects/mashina-kg/skills/screen-catalog",
+      "files": 4,
+      "embeddedAgentFiles": 0
+    },
+    {
+      "kind": "skill",
+      "name": "write-swift",
+      "source": "Mashina.kg/.claude/skills/write-swift",
+      "destination": "projects/mashina-kg/skills/write-swift",
+      "files": 1,
+      "embeddedAgentFiles": 0
     }
   ]
 }

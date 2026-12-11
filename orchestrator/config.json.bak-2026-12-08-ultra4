@@ -1,0 +1,437 @@
+{
+  "_comment": "Claude Ultra (claude-code) — исполнитель по умолчанию, Codex Personal — ревью и перелив, Codex Enterprise и Claude API — узкие роли и страховка (PO 08.12). pools — пороги доступности Usage 4; profiles — резерв по ролям: claude-code orchestrator/worker/fable, acp-codex-personal review/worker; шаг без profile берёт worker. chains — первый доступный шаг слева направо. Выбор: node scripts/pick.mjs <роль> --json; --skip provider,... после упора; --now <ISO> для тестов. Прогноз волны: node scripts/pick.mjs plan <роль>:<число> ... --json; нормы и ёмкость — forecast или state/capacity.json. Нет данных — снимок state/usage-last.json не старше forecast.snapshotMaxAgeMin, иначе пул недоступен; данные Claude Ultra старше snapshotMaxAgeMin, но не старше forecast.staleMaxAgeMin — оценка занятости по логам ~/.claude/projects (с --usage-file — только при явном --claude-root). routes сохранён для старых оркестраторов и равен первому шагу цепочки. maxUsdPerTicket/note передаются исполнителю; расход отдельного тикета контролирует оркестратор. maxReviewRounds — совместимость: только PRD; reviewRounds — лимиты по типу задачи.",
+  "maxReviewRounds": 5,
+  "reviewOverflow": {
+    "provider": "codex",
+    "model": "gpt-6.2-sol",
+    "maxRounds": 5,
+    "use": "Только PRD, Круги 6–10; только замечания по сути",
+    "reasoning": "xhigh"
+  },
+  "maxParallelWorkers": 8,
+  "arenaRounds": 2,
+  "arenaFor": [
+    "prd",
+    "decision",
+    "analytics"
+  ],
+  "routes": {
+    "orchestrator": {
+      "provider": "claude-code",
+      "model": "claude-opus-5-5",
+      "reasoning": "medium",
+      "profile": "orchestrator"
+    },
+    "orchestratorMax": {
+      "provider": "claude-code",
+      "model": "claude-fable-5-2",
+      "reasoning": "medium",
+      "profile": "fable",
+      "use": "стратегия, план на год, задача «на fable»"
+    },
+    "code": {
+      "provider": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "reasoning": "medium",
+      "profile": "worker",
+      "use": "код, скрипты, правки файлов, SQL, данные, панели bb"
+    },
+    "hard": {
+      "provider": "claude-code",
+      "model": "claude-opus-5-5",
+      "reasoning": "high",
+      "profile": "worker",
+      "use": "архитектура, большой рефакторинг, сложная логика, разбор данных с выводами"
+    },
+    "text": {
+      "provider": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "reasoning": "high",
+      "profile": "worker",
+      "use": "документы, md-отчёты, тексты по готовому брифу"
+    },
+    "routine": {
+      "provider": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "reasoning": "low",
+      "profile": "worker",
+      "use": "простая механика по точному списку: переименовать, перенести, заполнить по шаблону"
+    },
+    "bulk": {
+      "provider": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "reasoning": "low",
+      "profile": "worker",
+      "use": "пачка однотипной механики"
+    },
+    "claude": {
+      "provider": "claude-code",
+      "model": "claude-sonnet-5-5",
+      "reasoning": "medium",
+      "profile": "worker",
+      "use": "нужны Figma, Claude in Chrome, Agent tool, скиллы только Claude (механика)"
+    },
+    "claudeOpus": {
+      "provider": "claude-code",
+      "model": "claude-opus-5-5",
+      "reasoning": "high",
+      "profile": "worker",
+      "use": "PRD (скилл prd), UX-тексты, дизайн-скиллы Claude"
+    },
+    "pngCheck": {
+      "provider": "claude-code",
+      "model": "claude-haiku-5-5",
+      "reasoning": "low",
+      "profile": "worker",
+      "use": "проверка PNG: слайды, панели, макеты"
+    },
+    "review": {
+      "provider": "acp-codex-personal",
+      "model": "gpt-6.2-sol",
+      "reasoning": "high",
+      "profile": "review",
+      "use": "ревью работы Claude (Codex первым), до 2 кругов"
+    },
+    "reviewCodex": {
+      "provider": "claude-code",
+      "model": "claude-opus-5-5",
+      "reasoning": "high",
+      "profile": "worker",
+      "use": "ревью работы Codex (Claude первым), до 2 кругов"
+    },
+    "reviewPrd": {
+      "provider": "acp-codex-personal",
+      "model": "gpt-6.2-sol",
+      "reasoning": "xhigh",
+      "profile": "review",
+      "use": "PRD (скилл prd), круги 1–5"
+    },
+    "reviewOverflow": {
+      "provider": "codex",
+      "model": "gpt-6.2-sol",
+      "reasoning": "xhigh",
+      "use": "Только PRD, Круги 6–10; только замечания по сути"
+    },
+    "arena": {
+      "provider": "claude-code",
+      "model": "claude-opus-5-5",
+      "reasoning": "xhigh",
+      "profile": "worker",
+      "use": "арена против ревьюера"
+    }
+  },
+  "_budget": "Рабочий Codex (MDigital LLC) — 160 $/мес на всех; ориентир ≈ 5 $/день. Решение PO 04.12.2026",
+  "pools": {
+    "claude-code": {
+      "profiles": {
+        "orchestrator": {
+          "fiveHourLt": 90,
+          "weeklyLt": 95
+        },
+        "worker": {
+          "fiveHourLt": 75,
+          "weeklyPaceOffset": 15,
+          "weeklyMax": 90
+        },
+        "fable": {
+          "fiveHourLt": 90,
+          "weeklyLt": 95,
+          "fableWeeklyPaceOffset": 15,
+          "fableWeeklyMax": 95
+        }
+      }
+    },
+    "acp-codex-personal": {
+      "profiles": {
+        "review": {
+          "fiveHourLt": 90,
+          "weeklyPaceOffset": 20,
+          "weeklyMax": 95
+        },
+        "worker": {
+          "fiveHourLt": 70,
+          "weeklyPaceOffset": 0,
+          "weeklyMax": 95
+        }
+      }
+    },
+    "codex": {
+      "dayLt": 100,
+      "requireNotOverdrawn": true
+    },
+    "acp-claude-api": {
+      "monthLt": 80,
+      "dayLt": 100,
+      "requireNotOverdrawn": true,
+      "_note": "Норма дня с переносом с 08.12 (PO 08.12), разовые прогоны по ОК PO — исключения в Usage 4"
+    }
+  },
+  "forecast": {
+    "capacity": {
+      "claude-code": {
+        "unit": "eq",
+        "fiveHour": 106000000,
+        "weekly": null
+      },
+      "acp-codex-personal": {
+        "unit": "tokens",
+        "fiveHour": 43000000,
+        "weekly": 280000000
+      }
+    },
+    "defaultNorm": {
+      "claude-code": 2400000,
+      "acp-codex-personal": 3000000
+    },
+    "snapshotMaxAgeMin": 15,
+    "staleMaxAgeMin": 1440,
+    "capacityMaxAgeHours": 48,
+    "planChangedAt": "2026-12-08T04:10:00Z",
+    "excludeIntervals": [
+      {
+        "provider": "claude-code",
+        "from": "2026-12-08T07:01:00Z",
+        "to": "2026-12-08T07:57:00Z",
+        "reason": "расход не засчитан в окно подписки"
+      }
+    ],
+    "_source": "capacity claude-code — замер 08.12, одна точка; acp-codex-personal — замер 06.12, грубо; defaultNorm claude-code — 07.12: 49,6 млн eq на 21 тред; acp-codex-personal — медиана тикета 2,36–3,45 млн токенов"
+  },
+  "chains": {
+    "orchestrator": [
+      {
+        "provider": "claude-code",
+        "model": "claude-opus-5-5",
+        "reasoning": "medium",
+        "profile": "orchestrator"
+      },
+      {
+        "provider": "acp-codex-personal",
+        "model": "gpt-6.2-sol",
+        "reasoning": "high",
+        "profile": "review",
+        "note": "Новый тред через handoff; только при недельном лимите Ultra (≥ 95%); при 5-часовом — короткие ответы и ждать сброса"
+      },
+      {
+        "provider": "acp-claude-api",
+        "model": "sonnet",
+        "reasoning": "medium",
+        "note": "Мост до 1 часа"
+      }
+    ],
+    "orchestratorMax": [
+      {
+        "provider": "claude-code",
+        "model": "claude-fable-5-2",
+        "reasoning": "medium",
+        "profile": "fable"
+      },
+      {
+        "provider": "claude-code",
+        "model": "claude-opus-5-5",
+        "reasoning": "high",
+        "profile": "orchestrator"
+      }
+    ],
+    "code": [
+      {
+        "provider": "claude-code",
+        "model": "claude-sonnet-5-5",
+        "reasoning": "medium",
+        "profile": "worker"
+      },
+      {
+        "provider": "acp-codex-personal",
+        "model": "gpt-6.1-sol",
+        "reasoning": "medium",
+        "profile": "worker"
+      },
+      {
+        "provider": "codex",
+        "model": "gpt-6.1-sol",
+        "reasoning": "medium"
+      }
+    ],
+    "hard": [
+      {
+        "provider": "claude-code",
+        "model": "claude-opus-5-5",
+        "reasoning": "high",
+        "profile": "worker"
+      },
+      {
+        "provider": "acp-codex-personal",
+        "model": "gpt-6.2-sol",
+        "reasoning": "high",
+        "profile": "worker"
+      },
+      {
+        "provider": "acp-claude-api",
+        "model": "opus",
+        "reasoning": "high",
+        "maxUsdPerTicket": 15
+      }
+    ],
+    "text": [
+      {
+        "provider": "claude-code",
+        "model": "claude-sonnet-5-5",
+        "reasoning": "high",
+        "profile": "worker"
+      },
+      {
+        "provider": "acp-codex-personal",
+        "model": "gpt-6.1-sol",
+        "reasoning": "high",
+        "profile": "worker"
+      }
+    ],
+    "routine": [
+      {
+        "provider": "claude-code",
+        "model": "claude-sonnet-5-5",
+        "reasoning": "low",
+        "profile": "worker"
+      },
+      {
+        "provider": "acp-codex-personal",
+        "model": "gpt-6-luna",
+        "reasoning": "low",
+        "profile": "worker"
+      },
+      {
+        "provider": "codex",
+        "model": "gpt-6-luna",
+        "reasoning": "low"
+      }
+    ],
+    "bulk": [
+      {
+        "provider": "claude-code",
+        "model": "claude-sonnet-5-5",
+        "reasoning": "low",
+        "profile": "worker"
+      },
+      {
+        "provider": "codex",
+        "model": "gpt-6-luna",
+        "reasoning": "low"
+      },
+      {
+        "provider": "acp-codex-personal",
+        "model": "gpt-6-luna",
+        "reasoning": "low",
+        "profile": "worker"
+      }
+    ],
+    "claude": [
+      {
+        "provider": "claude-code",
+        "model": "claude-sonnet-5-5",
+        "reasoning": "medium",
+        "profile": "worker"
+      },
+      {
+        "provider": "acp-claude-api",
+        "model": "sonnet",
+        "reasoning": "medium",
+        "note": "Задачи с MCP только после проверки T06 providers"
+      }
+    ],
+    "claudeOpus": [
+      {
+        "provider": "claude-code",
+        "model": "claude-opus-5-5",
+        "reasoning": "high",
+        "profile": "worker"
+      },
+      {
+        "provider": "acp-claude-api",
+        "model": "opus",
+        "reasoning": "high",
+        "maxUsdPerTicket": 15
+      }
+    ],
+    "pngCheck": [
+      {
+        "provider": "claude-code",
+        "model": "claude-haiku-5-5",
+        "reasoning": "low",
+        "profile": "worker"
+      },
+      {
+        "provider": "acp-claude-api",
+        "model": "haiku",
+        "reasoning": "low"
+      }
+    ],
+    "review": [
+      {
+        "provider": "acp-codex-personal",
+        "model": "gpt-6.2-sol",
+        "reasoning": "high",
+        "profile": "review"
+      },
+      {
+        "provider": "claude-code",
+        "model": "claude-opus-5-5",
+        "reasoning": "high",
+        "profile": "worker"
+      }
+    ],
+    "reviewCodex": [
+      {
+        "provider": "claude-code",
+        "model": "claude-opus-5-5",
+        "reasoning": "high",
+        "profile": "worker"
+      },
+      {
+        "provider": "acp-codex-personal",
+        "model": "gpt-6.2-sol",
+        "reasoning": "high",
+        "profile": "review"
+      }
+    ],
+    "reviewPrd": [
+      {
+        "provider": "acp-codex-personal",
+        "model": "gpt-6.2-sol",
+        "reasoning": "xhigh",
+        "profile": "review"
+      },
+      {
+        "provider": "claude-code",
+        "model": "claude-opus-5-5",
+        "reasoning": "xhigh",
+        "profile": "worker"
+      }
+    ],
+    "reviewOverflow": [
+      {
+        "provider": "codex",
+        "model": "gpt-6.2-sol",
+        "reasoning": "xhigh",
+        "use": "Только PRD, Круги 6–10; только замечания по сути"
+      },
+      {
+        "provider": "claude-code",
+        "model": "claude-opus-5-5",
+        "reasoning": "xhigh",
+        "profile": "worker"
+      }
+    ],
+    "arena": [
+      {
+        "provider": "claude-code",
+        "model": "claude-opus-5-5",
+        "reasoning": "xhigh",
+        "profile": "worker"
+      }
+    ]
+  },
+  "reviewRounds": {
+    "prd": 5,
+    "default": 2
+  }
+}

@@ -3,7 +3,7 @@ name: prd-core-pm-lite
 description: Core PM конвейера /prd в режиме Lite - пишет PRD целиком один. Вызывается только скиллом prd.
 model: sonnet
 effort: high
-tools: Read, Write, Edit, Glob, Grep, Bash, ToolSearch, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__get_page_text, mcp__claude-in-chrome__read_page, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__list_connected_browsers, mcp__claude-in-chrome__select_browser
+tools: Read, Write, Edit, Glob, Grep, Bash
 omitClaudeMd: true
 ---
 
